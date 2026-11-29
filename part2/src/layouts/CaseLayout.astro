@@ -62,19 +62,28 @@ const jsonLd = buildWorkJsonLd({
           {item.data.gallery.length > 0 && (
             <section class="mt-10 border-t border-[var(--line)] pt-8">
               <h2 class="mono-label mb-5 text-[var(--text-dim)]">{t(locale, "work.galleryTitle")}</h2>
-              <div class="grid grid-cols-1 gap-6">
-                {item.data.gallery.map((img) => (
-                  <figure class="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface)]">
-                    <img
-                      src={img.src}
-                      alt={img.alt}
-                      width={img.width}
-                      height={img.height}
-                      loading="lazy"
-                      decoding="async"
-                      class="h-auto w-full object-cover"
-                    />
-                    <figcaption class="border-t border-[var(--line)] px-4 py-3 font-mono text-xs text-[var(--text-dim)]">
+              <div class={`grid grid-cols-1 gap-5 ${item.data.gallery.length > 2 ? "sm:grid-cols-2" : ""}`}>
+                {item.data.gallery.map((img, idx) => (
+                  <figure class="group relative overflow-hidden rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface)] transition-colors hover:border-[var(--accent)]/60">
+                    <button
+                      type="button"
+                      data-lightbox-open={idx}
+                      class="relative block w-full cursor-zoom-in overflow-hidden bg-[var(--surface-2)] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                    >
+                      <img
+                        src={img.src}
+                        alt={`${img.alt} — ${t(locale, "work.zoomImage")}`}
+                        width={img.width}
+                        height={img.height}
+                        loading="lazy"
+                        decoding="async"
+                        class="aspect-[16/9] h-auto w-full object-cover transition-transform duration-300 ease-[var(--ease-studio)] group-hover:scale-[1.03]"
+                      />
+                    </button>
+                    <span aria-hidden="true" class="pointer-events-none absolute right-2.5 top-2.5 rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--bg)]/85 px-2 py-0.5 font-mono text-[10px] text-[var(--text)] backdrop-blur-sm">
+                      {String(idx + 1).padStart(2, "0")}/{String(item.data.gallery.length).padStart(2, "0")} ↗
+                    </span>
+                    <figcaption class="border-t border-[var(--line)] px-4 py-3 font-mono text-xs leading-relaxed text-[var(--text-dim)]">
                       {img.caption}
                     </figcaption>
                   </figure>
@@ -84,6 +93,56 @@ const jsonLd = buildWorkJsonLd({
           )}
         </div>
       </div>
+
+      {item.data.gallery.length > 0 && (
+        <dialog
+          id="gallery-lightbox"
+          aria-label={t(locale, "work.galleryTitle")}
+          data-gallery-items={JSON.stringify(item.data.gallery)}
+          class="m-auto w-[min(94vw,1120px)] max-h-[92vh] rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface)] p-0 text-[var(--text)] shadow-2xl backdrop:bg-black/80 backdrop:backdrop-blur-sm"
+        >
+          <div class="flex items-center justify-between gap-3 border-b border-[var(--line)] px-4 py-3">
+            <span id="lightbox-counter" class="font-mono text-xs text-[var(--accent)]">01 / {String(item.data.gallery.length).padStart(2, "0")}</span>
+            <div class="flex items-center gap-2">
+              {item.data.gallery.length > 1 && (
+                <>
+                  <button
+                    id="lightbox-prev"
+                    type="button"
+                    aria-label={t(locale, "work.prevCase")}
+                    class="rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface-2)] px-2.5 py-1 font-mono text-xs text-[var(--text)] hover:border-[var(--accent)]"
+                  >←</button>
+                  <button
+                    id="lightbox-next"
+                    type="button"
+                    aria-label={t(locale, "work.nextCase")}
+                    class="rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface-2)] px-2.5 py-1 font-mono text-xs text-[var(--text)] hover:border-[var(--accent)]"
+                  >→</button>
+                </>
+              )}
+              <button
+                id="lightbox-close"
+                type="button"
+                aria-label={t(locale, "work.closeLightbox")}
+                class="rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface-2)] px-2.5 py-1 font-mono text-xs text-[var(--text)] hover:border-[var(--accent)]"
+              >✕</button>
+            </div>
+          </div>
+          <div class="bg-[var(--bg)] p-2 sm:p-4">
+            <img
+              id="lightbox-img"
+              src={item.data.gallery[0].src}
+              alt={item.data.gallery[0].alt}
+              width={item.data.gallery[0].width}
+              height={item.data.gallery[0].height}
+              class="mx-auto max-h-[72vh] w-auto max-w-full rounded-[var(--radius-md)] object-contain"
+            />
+          </div>
+          <p id="lightbox-caption" class="border-t border-[var(--line)] px-4 py-3 font-mono text-xs text-[var(--text-dim)]">
+            {item.data.gallery[0].caption}
+          </p>
+        </dialog>
+      )}
 
       <nav
         aria-label={t(locale, "work.nextCase")}
@@ -115,4 +174,76 @@ const jsonLd = buildWorkJsonLd({
     </div>
   </article>
 </BaseLayout>
+
+<script>
+  interface GalleryItem {
+    src: string;
+    alt: string;
+    caption: string;
+  }
+
+  function setupCaseGalleryLightbox() {
+    const dialog = document.getElementById("gallery-lightbox") as HTMLDialogElement | null;
+    if (!dialog || dialog.dataset.bound === "true") return;
+    dialog.dataset.bound = "true";
+
+    let items: GalleryItem[] = [];
+    try {
+      items = JSON.parse(dialog.dataset.galleryItems || "[]");
+    } catch {
+      items = [];
+    }
+    if (!items.length) return;
+
+    const imgEl = document.getElementById("lightbox-img") as HTMLImageElement | null;
+    const capEl = document.getElementById("lightbox-caption");
+    const counterEl = document.getElementById("lightbox-counter");
+    const prevBtn = document.getElementById("lightbox-prev");
+    const nextBtn = document.getElementById("lightbox-next");
+    const closeBtn = document.getElementById("lightbox-close");
+    let current = 0;
+
+    const showAt = (idx: number) => {
+      current = ((idx % items.length) + items.length) % items.length;
+      const item = items[current];
+      if (imgEl) {
+        imgEl.src = item.src;
+        imgEl.alt = item.alt;
+      }
+      if (capEl) capEl.textContent = item.caption;
+      if (counterEl) {
+        counterEl.textContent = `${String(current + 1).padStart(2, "0")} / ${String(items.length).padStart(2, "0")}`;
+      }
+    };
+
+    document.querySelectorAll<HTMLButtonElement>("[data-lightbox-open]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number.parseInt(btn.dataset.lightboxOpen || "0", 10) || 0;
+        showAt(idx);
+        dialog.showModal();
+      });
+    });
+
+    prevBtn?.addEventListener("click", () => showAt(current - 1));
+    nextBtn?.addEventListener("click", () => showAt(current + 1));
+    closeBtn?.addEventListener("click", () => dialog.close());
+
+    dialog.addEventListener("click", (ev) => {
+      if (ev.target === dialog) dialog.close();
+    });
+
+    dialog.addEventListener("keydown", (ev) => {
+      if (ev.key === "ArrowLeft") {
+        ev.preventDefault();
+        showAt(current - 1);
+      } else if (ev.key === "ArrowRight") {
+        ev.preventDefault();
+        showAt(current + 1);
+      }
+    });
+  }
+
+  setupCaseGalleryLightbox();
+  document.addEventListener("astro:after-swap", setupCaseGalleryLightbox);
+</script>
 

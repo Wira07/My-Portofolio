@@ -36,7 +36,7 @@
     "statusTitle": "STUDIO AVAILABILITY",
     "workSectionLabel": "01 / SELECTED WORK",
     "workSectionTitle": "Structured case studies — problem framing, architectural trade-offs, and verified outcomes.",
-    "workViewAll": "All 8 case studies",
+    "workViewAll": "All 9 case studies",
     "capLabel": "02 / CAPABILITY MATRIX",
     "capTitle": "Technical claims always anchored to shipped case evidence.",
     "capViewAll": "View full capability matrix",
@@ -82,6 +82,8 @@
     "archTitle": "System Architecture Diagram",
     "mermaidToggle": "Inspect Mermaid specification source",
     "galleryTitle": "Interface & System Captures",
+    "zoomImage": "Zoom screen",
+    "closeLightbox": "Close preview",
     "nextCase": "Next case study",
     "prevCase": "Previous case study",
     "emptyFilter": "No case studies match this filter yet."

@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const ROUTES_TO_AUDIT = ["/", "/work", "/work/ag-420-gas-analyzer", "/capabilities", "/process", "/notes", "/about", "/engage", "/uses", "/en/"];
+const ROUTES_TO_AUDIT = ["/", "/work", "/work/vss-surveillance-platform", "/work/ag-420-gas-analyzer", "/capabilities", "/process", "/notes", "/about", "/engage", "/uses", "/en/"];
 
 test.describe("wira.studio — Acceptance Criteria Suite", () => {
   test("Navigation across primary routes renders H1 cleanly", async ({ page }) => {
@@ -35,12 +35,26 @@ test.describe("wira.studio — Acceptance Criteria Suite", () => {
   test("Work page category filtering filters cards dynamically", async ({ page }) => {
     await page.goto("/work");
     const allCards = page.locator("[data-work-card]");
-    await expect(allCards).toHaveCount(8);
+    await expect(allCards).toHaveCount(9);
 
     await page.locator('[data-work-filter="iot"]').click();
     const visibleCards = page.locator("[data-work-card]:not([hidden])");
-    await expect(visibleCards).toHaveCount(1);
-    await expect(visibleCards.first()).toContainText("AG-420 ADI Gas Analyzer");
+    await expect(visibleCards).toHaveCount(2);
+    await expect(visibleCards.nth(0)).toContainText("Video Surveillance System (VSS)");
+    await expect(visibleCards.nth(1)).toContainText("AG-420 ADI Gas Analyzer");
+  });
+
+  test("VSS case study renders 9-image gallery and lightbox navigation", async ({ page }) => {
+    await page.goto("/work/vss-surveillance-platform");
+    await expect(page.locator("[data-lightbox-open]")).toHaveCount(9);
+    await page.locator('[data-lightbox-open="0"]').click();
+    const dialog = page.locator("#gallery-lightbox");
+    await expect(dialog).toBeVisible();
+    await expect(page.locator("#lightbox-counter")).toHaveText("01 / 09");
+    await page.locator("#lightbox-next").click();
+    await expect(page.locator("#lightbox-counter")).toHaveText("02 / 09");
+    await page.locator("#lightbox-close").click();
+    await expect(dialog).toBeHidden();
   });
 
   test("Command Palette opens with Ctrl+K, filters, and navigates via keyboard", async ({ page }) => {
@@ -89,7 +103,7 @@ test.describe("wira.studio — Acceptance Criteria Suite", () => {
   });
 
   test("Axe accessibility audit has 0 serious/critical violations on core routes (Dark & Light)", async ({ page }) => {
-    const auditRoutes = ["/", "/work", "/work/ag-420-gas-analyzer", "/engage"];
+    const auditRoutes = ["/", "/work", "/work/vss-surveillance-platform", "/work/ag-420-gas-analyzer", "/engage"];
     const waitSettledTheme = async (theme: "dark" | "light") => {
       const expectedRgb = theme === "dark" ? "rgb(10, 11, 13)" : "rgb(246, 245, 241)";
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);

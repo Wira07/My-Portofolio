@@ -1,0 +1,132 @@
+---
+title: "Video Surveillance System (VSS)"
+slug: "vss-surveillance-platform"
+locale: "en"
+summary: "Distributed substation surveillance platform pairing Edge AI (YOLO11, InsightFace), Hikvision/Dahua thermal SCADA, and a GIS Command Center."
+category: ["web", "iot", "ai"]
+role: "Full-Stack Web, Edge AI & Thermal SCADA Engineer"
+year: 2026
+duration: "Multi-phase · Production"
+client: "Power Substation Operations"
+stack: ["PHP MVC", "MySQL", "Python", "YOLO11", "InsightFace", "MQTT", "Leaflet GIS", "Chart.js", "Hikvision & Dahua API"]
+cover: "/images/work/vss/01-server-dashboard-gis.png"
+coverAlt: "VSS Server central command center with multi-substation GIS map, live KPIs, and thermal/AI alert panel"
+draft: false
+metrics:
+  - label: "Thermal & Alarm Sync"
+    value: "~3 sec"
+    note: "10-region logs & alarms pushed to central hub"
+  - label: "Standby Bandwidth"
+    value: "0 KB/s"
+    note: "On-Demand live stream with 15s idle timeout"
+  - label: "AI & Thermal Stack"
+    value: "5 Presets"
+    note: "YOLO11, InsightFace, Fire/Smoke, Hikvision & Dahua"
+links: {}
+architecture:
+  title: "Distributed Edge-to-Central Architecture"
+  caption: "AI inference, thermal SCADA, and MP4 recording run locally on site; only indexed telemetry and snapshots sync upstream."
+  nodes:
+    - { id: "cams", label: "Optical & Thermal Cams", sub: "RTSP, Hikvision ISAPI/SDK, Dahua CGI", group: "input" }
+    - { id: "edge", label: "VSS Edge + supervisor.py", sub: "YOLO11, InsightFace, Recorder & MQTT", group: "core" }
+    - { id: "sync", label: "REST Sync & Stream Proxy", sub: "Bearer Token API · On-Demand MJPEG", group: "core" }
+    - { id: "db", label: "Edge & Central MySQL", sub: "Detections, 10-Region Logs & Alarms", group: "storage" }
+    - { id: "hub", label: "VSS Server Command Hub", sub: "Leaflet GIS Map, Live Grid & Chart.js", group: "output" }
+  edges:
+    - { from: "cams", to: "edge", label: "RTSP + Radiometric" }
+    - { from: "edge", to: "db", label: "Local Save & FIFO" }
+    - { from: "edge", to: "sync", label: "Push 3–6s" }
+    - { from: "sync", to: "db", label: "Deduplicate" }
+    - { from: "sync", to: "hub", label: "GIS & On-Demand Live" }
+  mermaid: |
+    flowchart LR
+      A[Optical & Thermal Cams] -->|RTSP & SDK/CGI| B[VSS Edge + supervisor.py]
+      B --> C[(Edge MySQL & MP4 Clips)]
+      B -->|REST Bearer Sync 3-6s| D[(Central MySQL Server)]
+      D --> E[VSS Server Command Center]
+      E -.->|On-Demand MJPEG Proxy| B
+gallery:
+  - src: "/images/work/vss/01-server-dashboard-gis.png"
+    alt: "VSS Server Command Center Dashboard and Interactive Substation GIS Map"
+    caption: "VSS Server — Interactive multi-substation GIS map, live KPIs, and latest AI/thermal alerts."
+    width: 1920
+    height: 1080
+  - src: "/images/work/vss/02-server-livestream-standby.png"
+    alt: "VSS Server Live Stream View in 0 KB/s On-Demand Standby Mode"
+    caption: "VSS Server — On-Demand standby mode keeps WAN bandwidth at 0 KB/s until an operator hits Play."
+    width: 1920
+    height: 1080
+  - src: "/images/work/vss/03-server-livestream-active.png"
+    alt: "VSS Server Active Multi-Camera Grid Streaming Thermal and Optical Feeds"
+    caption: "VSS Server — Concurrent thermal and optical live feeds streamed through HTTP MJPEG proxy."
+    width: 1920
+    height: 1080
+  - src: "/images/work/vss/04-server-thermal-chart.png"
+    alt: "VSS Server 10-Region Thermal Telemetry Chart and Thermal Alarm Tab"
+    caption: "VSS Server — Interactive 10-region Chart.js telemetry with zoom/pan controls and alarm tab."
+    width: 1920
+    height: 1080
+  - src: "/images/work/vss/05-server-history-detections.png"
+    alt: "VSS Server Multi-Substation AI Detection History and CSV Export"
+    caption: "VSS Server — Centralized AI detection log across substations with Base64 snapshots and CSV export."
+    width: 1920
+    height: 1080
+  - src: "/images/work/vss/06-edge-dashboard.png"
+    alt: "VSS Edge Local Substation Monitoring Dashboard"
+    caption: "VSS Edge — On-site dashboard showing daily detections, 7-day trends, and AI class distribution."
+    width: 1920
+    height: 1080
+  - src: "/images/work/vss/07-edge-ai-presets.png"
+    alt: "VSS Edge Camera Management and Multi-Preset AI Worker Config"
+    caption: "VSS Edge — Per-camera AI preset selector (Face, YOLO11, Smoke/Fire, Thermal, Video Clip)."
+    width: 1920
+    height: 1080
+  - src: "/images/work/vss/08-edge-thermal-canvas.png"
+    alt: "VSS Edge Radiometric Thermal Expert Canvas with Polygon Regions"
+    caption: "VSS Edge — Expert thermal canvas for drawing up to 10 radiometric regions with alarm rules."
+    width: 1920
+    height: 1080
+  - src: "/images/work/vss/09-edge-video-clips.png"
+    alt: "VSS Edge Local H.264 Detection Video Clips Gallery with FIFO Retention"
+    caption: "VSS Edge — Local H.264 detection clip gallery managed automatically by FIFO disk retention."
+    width: 1920
+    height: 1080
+featured: true
+order: 0
+---
+
+## Overview
+
+The **Video Surveillance System (VSS)** connects **VSS Edge** (local AI and thermal SCADA nodes at each electrical substation) to **VSS Server** (a centralized GIS command center). It detects fire/smoke, intrusions, unknown faces, and transformer overheating in real time without saturating WAN bandwidth.
+
+## Problem
+
+- Streaming raw *RTSP* feeds from multiple substations for central AI processing overwhelms VPN links.
+- Substation monitoring requires radiometric thermal telemetry (**Hikvision** & **Dahua**) alongside automated alarm relays.
+- Edge nodes must keep detecting and recording autonomously during central network outages.
+
+## Core Capabilities
+
+**VSS Edge (Local Substation Node):**
+- 24/7 `supervisor.py` process orchestrator managing **YOLO11**, **InsightFace**, **Fire/Smoke** workers, and local H.264 `.mp4` clip recording.
+- Interactive 10-region **Thermal Measurement** canvas (Hikvision ISAPI/HCNetSDK+MQTT & Dahua CGI Digest) with live Min/Max/Avg telemetry.
+- Local detection history with **Excel, Word, and PDF** exports, face dataset training, and automated **FIFO** storage cleanup.
+- Fault-tolerant **Bearer Token** REST sync with watermark checkpoints and LAN IP auto-discovery.
+
+**VSS Server (Central Command Center):**
+- Multi-substation **Leaflet GIS** map dashboard displaying online status, KPI summaries, and unified AI/thermal alerts.
+- Hierarchical **On-Demand Live Stream** (`0 KB/s` standby) via HTTP MJPEG relay proxy with a 15-second idle timeout.
+- Substation node CRUD with **Bearer Token** management, GPS pin-picker map, and remote camera sync.
+- Centralized 10-region **Chart.js** thermal telemetry (zoom, pan, timeline slider) and multi-site **CSV** reporting.
+
+## Architecture Trade-Offs
+
+- **Edge Inference + Compact Upstream Sync**: Heavy vision workloads and `.mp4` clips stay at the substation; only Base64 `.jpg` snapshots and telemetry rows sync centrally.
+- **On-Demand Relay Proxy (`0 KB/s`)**: Zero video frames cross the WAN unless an operator actively opens a live view.
+- **Decoupled Thermal Drivers**: Separate **Hikvision (ISAPI + C# SDK)** and **Dahua (CGI Digest)** workers prevent hardware API conflicts.
+
+## Outcomes
+
+- Delivers 10-region thermal logs and alarms to the central hub in **~3 seconds**, and AI detection history in **~6 seconds**.
+- Reduces idle WAN video traffic to **0 KB/s** using `START / PING / STOP` on-demand signaling.
+- Sustains 24/7 autonomous operation with worker auto-recovery, offline persistence, and **FIFO** disk safeguards.

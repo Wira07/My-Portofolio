@@ -45,6 +45,7 @@ const requiredPaths = [
 ];
 
 const workSlugs = [
+  "vss-surveillance-platform",
   "ag-420-gas-analyzer",
   "smart-attendance-ai",
   "parent-notifications",

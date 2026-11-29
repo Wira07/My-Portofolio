@@ -81,6 +81,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://wira.studio/en/uses" />
   </url>
   <url>
+    <loc>https://wira.studio/work/vss-surveillance-platform</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://wira.studio/work/vss-surveillance-platform" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://wira.studio/en/work/vss-surveillance-platform" />
+  </url>
+  <url>
+    <loc>https://wira.studio/en/work/vss-surveillance-platform</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://wira.studio/work/vss-surveillance-platform" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://wira.studio/en/work/vss-surveillance-platform" />
+  </url>
+  <url>
     <loc>https://wira.studio/work/ag-420-gas-analyzer</loc>
     <xhtml:link rel="alternate" hreflang="id" href="https://wira.studio/work/ag-420-gas-analyzer" />
     <xhtml:link rel="alternate" hreflang="en" href="https://wira.studio/en/work/ag-420-gas-analyzer" />

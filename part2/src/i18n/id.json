@@ -36,7 +36,7 @@
     "statusTitle": "STATUS OPERASIONAL",
     "workSectionLabel": "01 / KARYA PILIHAN",
     "workSectionTitle": "Studi kasus terstruktur — masalah, keputusan arsitektur, dan hasil nyata.",
-    "workViewAll": "Semua 8 studi kasus",
+    "workViewAll": "Semua 9 studi kasus",
     "capLabel": "02 / MATRIKS KAPABILITAS",
     "capTitle": "Klaim kemampuan yang selalu tertaut ke bukti produksi.",
     "capViewAll": "Jelajahi seluruh kapabilitas",
@@ -82,6 +82,8 @@
     "archTitle": "Diagram Arsitektur Sistem",
     "mermaidToggle": "Lihat sumber spesifikasi Mermaid",
     "galleryTitle": "Dokumentasi Antarmuka & Layar",
+    "zoomImage": "Perbesar layar",
+    "closeLightbox": "Tutup pratinjau",
     "nextCase": "Studi kasus berikutnya",
     "prevCase": "Studi kasus sebelumnya",
     "emptyFilter": "Belum ada studi kasus untuk kategori ini."

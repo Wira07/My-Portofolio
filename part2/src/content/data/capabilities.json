@@ -12,7 +12,7 @@
         "en": "Engineering multi-tenant web applications, operational dashboards, and high-speed static/SSR sites with strict role-based boundaries."
       },
       "stack": ["PHP", "Laravel", "JavaScript", "TypeScript", "Astro", "Tailwind CSS", "MySQL", "REST API"],
-      "evidenceSlugs": ["ag-420-gas-analyzer", "techop-id", "orion-studio"]
+      "evidenceSlugs": ["vss-surveillance-platform", "ag-420-gas-analyzer", "techop-id", "orion-studio"]
     },
     {
       "id": "mobile-android",
@@ -40,7 +40,7 @@
         "en": "Bridging field hardware sensors over MQTT brokers into reliable relational/time-series storage and live browser telemetry consoles."
       },
       "stack": ["MQTT", "WebSockets", "PHP Worker", "MySQL", "Device Provisioning", "Multi-tenant Isolation"],
-      "evidenceSlugs": ["ag-420-gas-analyzer"]
+      "evidenceSlugs": ["vss-surveillance-platform", "ag-420-gas-analyzer"]
     },
     {
       "id": "ai-computer-vision",
@@ -54,7 +54,7 @@
         "en": "Training YOLO11 object detection pipelines, face recognition with liveness validation, and quantizing TFLite models for on-device Android inference."
       },
       "stack": ["Python", "YOLO11", "TensorFlow Lite", "OpenCV", "Face Recognition", "Liveness Check"],
-      "evidenceSlugs": ["smart-attendance-ai", "yolo11-detection", "salat-detection"]
+      "evidenceSlugs": ["vss-surveillance-platform", "smart-attendance-ai", "yolo11-detection", "salat-detection"]
     },
     {
       "id": "product-design",
@@ -82,7 +82,7 @@
         "en": "Shipping every product with written architecture specifications, client-ready operational documentation, and automated verification checks."
       },
       "stack": ["PRD & ADR Writing", "Mermaid Diagrams", "Git Flow", "Playwright", "CI Readiness"],
-      "evidenceSlugs": ["ag-420-gas-analyzer", "yolo11-detection", "smart-attendance-ai"]
+      "evidenceSlugs": ["vss-surveillance-platform", "ag-420-gas-analyzer", "yolo11-detection", "smart-attendance-ai"]
     }
   ]
 }

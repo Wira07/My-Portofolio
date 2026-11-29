@@ -1,0 +1,132 @@
+---
+title: "Video Surveillance System (VSS)"
+slug: "vss-surveillance-platform"
+locale: "id"
+summary: "Platform pengawasan multi-gardu induk berbasis Edge AI (YOLO11, InsightFace), thermal SCADA Hikvision/Dahua, dan Command Center GIS."
+category: ["web", "iot", "ai"]
+role: "Full-Stack Web, Edge AI & Thermal SCADA Engineer"
+year: 2026
+duration: "Multi-fase · Produksi"
+client: "Operasional Gardu Induk Transmisi"
+stack: ["PHP MVC", "MySQL", "Python", "YOLO11", "InsightFace", "MQTT", "Leaflet GIS", "Chart.js", "Hikvision & Dahua API"]
+cover: "/images/work/vss/01-server-dashboard-gis.png"
+coverAlt: "Dashboard pusat VSS Server dengan peta GIS multi-gardu induk, KPI real-time, dan panel alert suhu termal"
+draft: false
+metrics:
+  - label: "Sinkronisasi Thermal & Alarm"
+    value: "~3 dtk"
+    note: "Push log 10 region & alarm ke server pusat"
+  - label: "Bandwidth Mode Standby"
+    value: "0 KB/s"
+    note: "On-Demand live stream dengan timeout 15 detik"
+  - label: "Modul AI & Thermal"
+    value: "5 Preset"
+    note: "YOLO11, InsightFace, Api/Asap, Hikvision & Dahua"
+links: {}
+architecture:
+  title: "Arsitektur Terdistribusi VSS Edge ke Command Center"
+  caption: "Inferensi AI, SCADA termal, dan rekaman MP4 berjalan lokal di gardu; hanya snapshot & telemetri terindeks yang disinkronkan ke server pusat."
+  nodes:
+    - { id: "cams", label: "Kamera Optik & Thermal", sub: "RTSP, ISAPI/SDK Hikvision, Dahua CGI", group: "input" }
+    - { id: "edge", label: "VSS Edge + supervisor.py", sub: "YOLO11, InsightFace, Recorder & MQTT", group: "core" }
+    - { id: "sync", label: "REST Sync & Stream Proxy", sub: "Bearer Token API · On-Demand MJPEG", group: "core" }
+    - { id: "db", label: "MySQL Edge & Central", sub: "Detections, 10-Region Log & Alarm", group: "storage" }
+    - { id: "hub", label: "VSS Server Command Center", sub: "Peta GIS Leaflet, Live Grid & Chart.js", group: "output" }
+  edges:
+    - { from: "cams", to: "edge", label: "RTSP + Radiometrik" }
+    - { from: "edge", to: "db", label: "Simpan Lokal & FIFO" }
+    - { from: "edge", to: "sync", label: "Push 3–6 dtk" }
+    - { from: "sync", to: "db", label: "Deduplikasi" }
+    - { from: "sync", to: "hub", label: "GIS & Live On-Demand" }
+  mermaid: |
+    flowchart LR
+      A[Kamera Optik & Thermal] -->|RTSP & SDK/CGI| B[VSS Edge + supervisor.py]
+      B --> C[(MySQL Edge & Klip MP4)]
+      B -->|REST Bearer Sync 3-6s| D[(MySQL Central Server)]
+      D --> E[VSS Server Command Center]
+      E -.->|On-Demand MJPEG Proxy| B
+gallery:
+  - src: "/images/work/vss/01-server-dashboard-gis.png"
+    alt: "Dashboard Pusat dan Peta GIS Multi-Gardu Induk VSS Server"
+    caption: "VSS Server — Peta GIS multi-gardu, KPI global, dan panel alert suhu & deteksi terbaru."
+    width: 1920
+    height: 1080
+  - src: "/images/work/vss/02-server-livestream-standby.png"
+    alt: "Halaman Live Stream VSS Server Mode Standby 0 KB/s"
+    caption: "VSS Server — Mode Standby On-Demand menjaga bandwidth 0 KB/s sebelum tombol Play ditekan."
+    width: 1920
+    height: 1080
+  - src: "/images/work/vss/03-server-livestream-active.png"
+    alt: "Grid Live Stream Aktif Thermal dan Optical via Proxy"
+    caption: "VSS Server — Streaming grid kamera thermal dan optik lewat HTTP MJPEG relay proxy."
+    width: 1920
+    height: 1080
+  - src: "/images/work/vss/04-server-thermal-chart.png"
+    alt: "Grafik Telemetri Suhu 10 Region dan Tab Alarm Thermal VSS Server"
+    caption: "VSS Server — Grafik Chart.js 10 region dengan kontrol zoom/pan dan tab Alarm Thermal."
+    width: 1920
+    height: 1080
+  - src: "/images/work/vss/05-server-history-detections.png"
+    alt: "Pusat Riwayat Deteksi Multi-Gardu dan Export CSV VSS Server"
+    caption: "VSS Server — Riwayat deteksi AI lintas gardu dengan confidence score dan snapshot Base64."
+    width: 1920
+    height: 1080
+  - src: "/images/work/vss/06-edge-dashboard.png"
+    alt: "Dashboard Monitoring Lokal VSS Edge Gardu Induk"
+    caption: "VSS Edge — Dashboard lokal gardu: statistik deteksi harian, tren 7 hari, dan distribusi AI."
+    width: 1920
+    height: 1080
+  - src: "/images/work/vss/07-edge-ai-presets.png"
+    alt: "Konfigurasi 5 Preset AI Worker pada Manajemen Kamera VSS Edge"
+    caption: "VSS Edge — Pengaturan kamera & preset worker (Face, YOLO11, Api/Asap, Thermal, Video Clip)."
+    width: 1920
+    height: 1080
+  - src: "/images/work/vss/08-edge-thermal-canvas.png"
+    alt: "Kanvas Expert Temperature Measurement Poligon Radiometrik di VSS Edge"
+    caption: "VSS Edge — Kanvas interaktif hingga 10 region poligon termal lengkap dengan aturan alarm."
+    width: 1920
+    height: 1080
+  - src: "/images/work/vss/09-edge-video-clips.png"
+    alt: "Galeri Rekaman Klip Video Deteksi H.264 Lokal dengan FIFO di VSS Edge"
+    caption: "VSS Edge — Katalog rekaman klip .mp4 H.264 lokal dengan retensi otomatis FIFO."
+    width: 1920
+    height: 1080
+featured: true
+order: 0
+---
+
+## Ringkasan
+
+Platform **Video Surveillance System (VSS)** menggabungkan **VSS Edge** (node AI & SCADA termal di tiap Gardu Induk) dengan **VSS Server** (Command Center terpusat berbasis GIS). Sistem mendeteksi bahaya api/asap, intrusi orang/hewan, wajah tak dikenal, dan lonjakan suhu trafo secara real-time tanpa membebani jaringan VPN.
+
+## Masalah
+
+- Aliran video mentah *RTSP* dari banyak gardu menghabiskan bandwidth pusat jika AI diproses di server.
+- Pemantauan aset listrik membutuhkan pembacaan suhu radiometrik (Hikvision & Dahua) sekaligus kontrol relai alarm otomatis.
+- Node gardu tetap harus berjalan mandiri saat koneksi ke server pusat terputus sementara.
+
+## Fitur Utama
+
+**VSS Edge (Node Gardu Induk):**
+- Orchestrator `supervisor.py` 24/7 untuk auto-recovery worker AI (**YOLO11**, **InsightFace**, **Api/Asap**) dan perekam klip `.mp4` H.264 lokal.
+- Kanvas interaktif **Temperature Measurement** 10 region (Hikvision ISAPI/HCNetSDK+MQTT & Dahua CGI Digest) dengan tabel log & alarm suhu.
+- Riwayat deteksi dengan ekspor **Excel, Word, PDF**, pendaftaran dataset wajah, dan pembersihan storage otomatis **FIFO**.
+- Integrasi hybrid ke server pusat via REST API + sinkronisasi otomatis kamera dan watermark.
+
+**VSS Server (Command Center Pusat):**
+- Dashboard Peta **GIS Leaflet** multi-gardu dengan indikator status Online/Offline, KPI real-time, dan panel alert gabungan.
+- Live stream berjenjang **On-Demand (`0 KB/s` saat standby)** via HTTP MJPEG proxy dengan timeout otomatis 15 detik.
+- Manajemen node Gardu Induk lengkap dengan **Bearer Token API**, generator koordinat peta, dan penarikan daftar kamera Edge.
+- Pusat **Log Thermal Chart.js** (zoom, pan, timeline 10 region) dan riwayat deteksi multi-gardu siap ekspor **CSV**.
+
+## Keputusan Arsitektur
+
+- **Edge Inference + Central Metadata**: Video AI dan klip `.mp4` diproses lokal; hanya snapshot `.jpg` Base64 dan telemetri terindeks yang dikirim ke pusat.
+- **On-Demand Proxy Relay (`0 KB/s`)**: Kamera tidak mengirim stream video ke server kecuali saat operator aktif memantau layar.
+- **Adapter Thermal Terpisah**: Mengisolasi driver **Hikvision (ISAPI + HCNetSDK C#)** dan **Dahua (HTTP CGI Digest)** agar stabil tanpa saling bertabrakan.
+
+## Hasil
+
+- Telemetri suhu 10 region dan alarm termal tersinkron ke pusat dalam **~3 detik**, dengan histori deteksi AI tiap **~6 detik**.
+- Konsumsi bandwidth video turun hingga **0 KB/s** pada kondisi standby berkat protokol `START / PING / STOP`.
+- Operasional gardu tetap utuh 24/7 berkat auto-recovery worker, toleransi putus jaringan, dan manajemen disk **FIFO**.
