@@ -20,10 +20,10 @@ export const GET: APIRoute = async ({ site }) => {
   ];
 
   return rss({
-    title: "wira.studio — Engineering Notes & Case Studies",
+    title: "Wira Sukma Saputra — Engineering Notes & Case Studies",
     description:
       "Studi kasus rekayasa perangkat lunak dan catatan teknis arsitektur dari Wira Sukma Saputra.",
-    site: site?.toString() || "https://wira.studio",
+    site: site?.toString() || "https://wirasukma.dev",
     items
   });
 };

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://wira.studio/sitemap.xml
+Sitemap: https://wirasukma.dev/sitemap.xml

@@ -89,7 +89,7 @@ export async function renderOgPng(opts: {
                       fontSize: "20px",
                       color: "#C8FF3D"
                     },
-                    children: opts.tag || "WIRA.STUDIO"
+                    children: opts.tag || "WIRA SUKMA SAPUTRA"
                   }
                 }
               ]
@@ -147,8 +147,8 @@ export async function renderOgPng(opts: {
                 color: "#9A9DA5"
               },
               children: [
-                "Wira Sukma Saputra · Independent Software & Product Studio",
-                "wira.studio"
+                "Wira Sukma Saputra · Independent Software & Product Engineer",
+                "wirasukma.dev"
               ]
             }
           }

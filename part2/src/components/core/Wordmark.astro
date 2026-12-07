@@ -13,9 +13,12 @@ const tail = dotIndex >= 0 ? label.slice(dotIndex + 1) : "";
 
 <a
   href={href}
-  class="group inline-flex items-baseline gap-2 font-sans text-lg font-semibold tracking-tight text-[var(--text)] no-underline"
+  class="group inline-flex items-center gap-2 whitespace-nowrap font-sans text-base sm:text-lg font-semibold tracking-tight text-[var(--text)] no-underline"
 >
   <span class="inline-flex items-baseline">
+    {!tail && (
+      <span class="mr-2 inline-block h-2 w-2 rounded-full bg-[var(--accent)] transition-transform duration-300 group-hover:scale-125" aria-hidden="true"></span>
+    )}
     <span>{head}</span>
     {tail && (
       <>

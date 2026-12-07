@@ -9,10 +9,10 @@ export async function getStaticPaths() {
     {
       params: { slug: "default" },
       props: {
-        eyebrow: "INDEPENDENT SOFTWARE STUDIO",
+        eyebrow: "INDEPENDENT SOFTWARE ENGINEER",
         title: "Software yang dibangun seperti produk, bukan proyek.",
         subtitle: "Web (Laravel/PHP, JS) · Android (Kotlin) · IoT (MQTT) · Computer Vision (YOLO11)",
-        tag: "WIRA.STUDIO"
+        tag: "WIRA SUKMA SAPUTRA"
       }
     },
     ...works.map((w) => ({

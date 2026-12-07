@@ -1,7 +1,7 @@
 {
   "meta": {
-    "brand": "wira.studio",
-    "studioDescriptor": "Studio Rekayasa Perangkat Lunak Independen",
+    "brand": "Wira Sukma Saputra",
+    "studioDescriptor": "Software & Product Engineer Independen",
     "localeName": "ID",
     "toggleLangLabel": "Ganti bahasa ke English"
   },
@@ -22,7 +22,7 @@
     "themeDark": "Aktifkan mode gelap"
   },
   "hero": {
-    "eyebrow": "STUDIO PERANGKAT LUNAK INDEPENDEN — JAWA BARAT, ID",
+    "eyebrow": "WIRA SUKMA SAPUTRA · SOFTWARE & PRODUCT ENGINEER — JAWA BARAT, ID",
     "headlineLine1": "Software yang dibangun",
     "headlineLine2": "seperti produk,",
     "headlineAccent": "bukan sekadar proyek.",
@@ -40,7 +40,7 @@
     "capLabel": "02 / MATRIKS KAPABILITAS",
     "capTitle": "Klaim kemampuan yang selalu tertaut ke bukti produksi.",
     "capViewAll": "Jelajahi seluruh kapabilitas",
-    "processLabel": "03 / CARA KERJA STUDIO",
+    "processLabel": "03 / CARA KERJA",
     "processTitle": "Lima fase kerja transparan dari discovery hingga serah terima klien.",
     "processViewAll": "Detail alur proses",
     "notesLabel": "04 / CATATAN REKAYASA",
@@ -98,7 +98,7 @@
   "process": {
     "stagePrefix": "TAHAP",
     "title": "Proses Kerja & Tata Kelola Pengiriman",
-    "subtitle": "Satu orang bekerja dengan disiplin tim studio: spesifikasi tertulis sebelum kode, keputusan arsitektur tercatat, dan dokumentasi siap dilanjutkan siapa pun.",
+    "subtitle": "Satu orang bekerja dengan disiplin tim rekayasa profesional: spesifikasi tertulis sebelum kode, keputusan arsitektur tercatat, dan dokumentasi siap dilanjutkan siapa pun.",
     "deliverablesLabel": "Keluaran Fase",
     "clientInputLabel": "Kontribusi Klien",
     "governanceTitle": "Standar Dokumentasi & Serah Terima",
@@ -118,20 +118,23 @@
     "readNote": "Baca catatan"
   },
   "about": {
-    "title": "Profil Studio & Latar Belakang",
-    "subtitle": "Independent Software & Product Studio berbasis di Kuningan, Jawa Barat — memadukan disiplin rekayasa perangkat lunak dengan kepekaan desain produk.",
+    "title": "Profil & Latar Belakang",
+    "subtitle": "Software & Product Engineer independen berbasis di Kuningan, Jawa Barat — memadukan disiplin rekayasa perangkat lunak dengan kepekaan desain produk.",
     "summaryLabel": "Ringkasan Eksekutif",
     "pillarsTitle": "Empat Pilar Rekayasa",
     "educationTitle": "Pendidikan Formal",
     "experienceTitle": "Rekam Jejak & Pengalaman",
     "certsTitle": "Program Nasional & Sertifikasi",
+    "dicodingTitle": "Sertifikasi Dicoding Indonesia",
+    "dicodingSub": "20 kelas & sertifikasi terverifikasi dari Dicoding Indonesia mencakup Android, Kotlin, Jetpack Compose, Flutter, Dart, Java, C, Web, AI, SOLID, Git, dan UX Design.",
+    "dicodingCountLabel": "Sertifikat",
     "ctaTitle": "Butuh partner teknis untuk proyek web, Android, IoT, atau AI?",
-    "portraitAlt": "Potret Wira Sukma Saputra, pendiri wira.studio"
+    "portraitAlt": "Potret Wira Sukma Saputra, Software & Product Engineer"
   },
   "engage": {
     "title": "Jalur Kolaborasi & Brief Wizard",
     "subtitle": "Struktur keterlibatan yang jelas tanpa tebak-tebakan. Pilih bentuk paket yang sesuai, lalu isi brief wizard untuk mendapatkan estimasi kasar alur kerja.",
-    "packagesTitle": "Paket Kerja Studio",
+    "packagesTitle": "Paket Kerja & Kolaborasi",
     "includesLabel": "Keluaran Utama",
     "durationLabel": "Estimasi Durasi",
     "clientNeedsLabel": "Kebutuhan dari Klien",
@@ -173,18 +176,18 @@
     "waFallback": "Kirim via WhatsApp"
   },
   "uses": {
-    "title": "Stack, Perangkat & Tooling Studio",
+    "title": "Stack, Perangkat & Tooling",
     "subtitle": "Daftar perangkat keras, bahasa pemrograman, framework, dan utilitas produksi yang dipakai sehari-hari."
   },
   "notFound": {
     "code": "404 // ROUTE_NOT_FOUND",
     "title": "Halaman yang Anda cari tidak terdaftar.",
-    "subtitle": "Tautan mungkin telah berpindah atau masih dalam arsip. Gunakan Command Palette (Ctrl+K) atau kembali ke beranda studio.",
+    "subtitle": "Tautan mungkin telah berpindah atau masih dalam arsip. Gunakan Command Palette (Ctrl+K) atau kembali ke beranda.",
     "backHome": "Kembali ke Beranda"
   },
   "palette": {
     "triggerLabel": "Buka Command Palette",
-    "title": "Navigasi Cepat Studio",
+    "title": "Navigasi Cepat",
     "searchPlaceholder": "Ketik nama halaman, studi kasus, atau perintah...",
     "empty": "Tidak ditemukan hasil yang cocok.",
     "hint": "Gunakan panah atas/bawah, Enter untuk memilih, Esc untuk menutup.",
@@ -197,19 +200,19 @@
     "actions": {
       "toggleTheme": "Ubah Tema (Gelap / Terang)",
       "switchLang": "Ganti Bahasa (ID / EN)",
-      "copyEmail": "Salin Alamat Email Studio",
+      "copyEmail": "Salin Alamat Email",
       "downloadCv": "Unduh CV PDF"
     }
   },
   "footer": {
     "sitemapTitle": "Peta Situs",
     "connectTitle": "Kontak & Kanal",
-    "docsTitle": "Dokumen Studio",
+    "docsTitle": "Dokumen & Profil",
     "cvLabel": "Unduh CV (PDF)",
     "deckLabel": "Capability Deck (PDF)",
     "copyEmail": "Salin Email",
     "emailCopied": "Email disalin",
-    "localTimeLabel": "Waktu Studio (WIB)",
+    "localTimeLabel": "Waktu Lokal (WIB)",
     "versionLabel": "Rilis"
   }
 }

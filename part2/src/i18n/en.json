@@ -1,7 +1,7 @@
 {
   "meta": {
-    "brand": "wira.studio",
-    "studioDescriptor": "Independent Software & Product Studio",
+    "brand": "Wira Sukma Saputra",
+    "studioDescriptor": "Independent Software & Product Engineer",
     "localeName": "EN",
     "toggleLangLabel": "Switch language to Bahasa Indonesia"
   },
@@ -22,7 +22,7 @@
     "themeDark": "Switch to dark mode"
   },
   "hero": {
-    "eyebrow": "INDEPENDENT SOFTWARE STUDIO — WEST JAVA, ID",
+    "eyebrow": "WIRA SUKMA SAPUTRA · SOFTWARE & PRODUCT ENGINEER — WEST JAVA, ID",
     "headlineLine1": "Software engineered",
     "headlineLine2": "like a product,",
     "headlineAccent": "not a one-off project.",
@@ -33,7 +33,7 @@
     "proofStripLabel": "End-to-end engineering focus"
   },
   "home": {
-    "statusTitle": "STUDIO AVAILABILITY",
+    "statusTitle": "AVAILABILITY",
     "workSectionLabel": "01 / SELECTED WORK",
     "workSectionTitle": "Structured case studies — problem framing, architectural trade-offs, and verified outcomes.",
     "workViewAll": "All 9 case studies",
@@ -98,7 +98,7 @@
   "process": {
     "stagePrefix": "STAGE",
     "title": "Delivery Workflow & Engineering Governance",
-    "subtitle": "Solo studio velocity backed by team-grade rigor: written specifications before implementation, explicit trade-offs, and maintainable handover.",
+    "subtitle": "Independent velocity backed by team-grade rigor: written specifications before implementation, explicit trade-offs, and maintainable handover.",
     "deliverablesLabel": "Stage Deliverables",
     "clientInputLabel": "Client Input Required",
     "governanceTitle": "Documentation & Handover Standards",
@@ -118,20 +118,23 @@
     "readNote": "Read note"
   },
   "about": {
-    "title": "Studio Profile & Background",
-    "subtitle": "Independent Software & Product Studio in West Java, Indonesia — uniting software architecture rigor with product design clarity.",
+    "title": "Profile & Background",
+    "subtitle": "Independent Software & Product Engineer based in West Java, Indonesia — uniting software architecture rigor with product design clarity.",
     "summaryLabel": "Executive Summary",
-    "pillarsTitle": "Four Studio Pillars",
+    "pillarsTitle": "Four Engineering Pillars",
     "educationTitle": "Academic Background",
     "experienceTitle": "Professional Track Record",
     "certsTitle": "Programs & Certifications",
+    "dicodingTitle": "Dicoding Indonesia Certifications",
+    "dicodingSub": "20 verified courses & certifications from Dicoding Indonesia covering Android, Kotlin, Jetpack Compose, Flutter, Dart, Java, C, Web, AI, SOLID, Git, and UX Design.",
+    "dicodingCountLabel": "Certificates",
     "ctaTitle": "Looking for a reliable technical partner for web, Android, IoT, or AI?",
-    "portraitAlt": "Portrait of Wira Sukma Saputra, founder of wira.studio"
+    "portraitAlt": "Portrait of Wira Sukma Saputra, Software & Product Engineer"
   },
   "engage": {
     "title": "Engagement Packages & Brief Wizard",
     "subtitle": "Structured collaboration with clear deliverables. Pick a package model or compose an initial brief to receive a non-binding timeline estimate.",
-    "packagesTitle": "Studio Engagement Models",
+    "packagesTitle": "Engagement Models",
     "includesLabel": "Core Deliverables",
     "durationLabel": "Typical Timeline",
     "clientNeedsLabel": "Required from Client",
@@ -173,18 +176,18 @@
     "waFallback": "Send via WhatsApp"
   },
   "uses": {
-    "title": "Studio Stack, Hardware & Tooling",
+    "title": "Stack, Hardware & Tooling",
     "subtitle": "Production hardware, programming languages, frameworks, and verification utilities used daily."
   },
   "notFound": {
     "code": "404 // ROUTE_NOT_FOUND",
     "title": "The requested route is not indexed.",
-    "subtitle": "This path may have moved or belongs to an internal archive. Press Ctrl+K for Command Palette or return to studio overview.",
+    "subtitle": "This path may have moved or belongs to an internal archive. Press Ctrl+K for Command Palette or return home.",
     "backHome": "Return Home"
   },
   "palette": {
     "triggerLabel": "Open Command Palette",
-    "title": "Studio Command Palette",
+    "title": "Quick Command Palette",
     "searchPlaceholder": "Search pages, case studies, engineering notes, or commands...",
     "empty": "No matching destinations or actions.",
     "hint": "Use Up/Down arrows, Enter to select, Esc to dismiss.",
@@ -197,19 +200,19 @@
     "actions": {
       "toggleTheme": "Toggle Theme (Dark / Light)",
       "switchLang": "Switch Language (ID / EN)",
-      "copyEmail": "Copy Studio Email Address",
+      "copyEmail": "Copy Email Address",
       "downloadCv": "Download CV PDF"
     }
   },
   "footer": {
     "sitemapTitle": "Sitemap",
     "connectTitle": "Direct Channels",
-    "docsTitle": "Studio Documents",
+    "docsTitle": "Documents",
     "cvLabel": "Download CV (PDF)",
     "deckLabel": "Capability Deck (PDF)",
     "copyEmail": "Copy Email",
     "emailCopied": "Email copied",
-    "localTimeLabel": "Studio Local Time (WIB)",
+    "localTimeLabel": "Local Time (WIB)",
     "versionLabel": "Build"
   }
 }

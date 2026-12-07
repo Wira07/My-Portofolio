@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 import { getNoteEntries, getWorkEntries } from "@/lib/content";
 
 export const GET: APIRoute = async ({ site }) => {
-  const origin = (site?.toString() || "https://wira.studio").replace(/\/$/, "");
+  const origin = (site?.toString() || "https://wirasukma.dev").replace(/\/$/, "");
   const [works, notes] = await Promise.all([getWorkEntries("id"), getNoteEntries("id")]);
 
   const staticPaths = ["/", "/work", "/capabilities", "/process", "/notes", "/about", "/engage", "/uses"];

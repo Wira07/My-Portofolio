@@ -1,7 +1,7 @@
 import profile from "@/content/data/profile.json";
 import type { Locale } from "./i18n";
 
-const SITE_URL = "https://wira.studio";
+const SITE_URL = "https://wirasukma.dev";
 
 export function buildCanonicalUrl(path: string): string {
   const clean = path.startsWith("/") ? path : `/${path}`;
@@ -56,8 +56,8 @@ export function buildServiceJsonLd(locale: Locale) {
     areaServed: "ID",
     description:
       locale === "id"
-        ? "Studio rekayasa perangkat lunak independen: Web (Laravel/PHP, JS), Android (Kotlin), IoT (MQTT), dan Computer Vision (YOLO11/TFLite)."
-        : "Independent software and product engineering studio building Web platforms, native Android apps, IoT telemetry, and Computer Vision."
+        ? "Layanan rekayasa perangkat lunak & produk independen oleh Wira Sukma Saputra: Web (Laravel/PHP, JS), Android (Kotlin), IoT (MQTT), dan Computer Vision (YOLO11/TFLite)."
+        : "Independent software and product engineering by Wira Sukma Saputra building Web platforms, native Android apps, IoT telemetry, and Computer Vision."
   };
 }
 

@@ -3,7 +3,7 @@ import mdx from "@astrojs/mdx";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
-  site: "https://wira.studio",
+  site: "https://wirasukma.dev",
   integrations: [mdx()],
   vite: {
     plugins: [tailwindcss()]
