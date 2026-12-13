@@ -12,7 +12,7 @@
         "en": "Engineering multi-tenant web applications, operational dashboards, and high-speed static/SSR sites with strict role-based boundaries."
       },
       "stack": ["PHP", "Laravel", "JavaScript", "TypeScript", "Astro", "Tailwind CSS", "MySQL", "REST API"],
-      "evidenceSlugs": ["vss-surveillance-platform", "ag-420-gas-analyzer", "techop-id", "orion-studio"]
+      "evidenceSlugs": ["vss-surveillance-platform", "ag-420-gas-analyzer", "techop-id", "orion-studio", "smart-attendance-ai"]
     },
     {
       "id": "mobile-android",
@@ -25,8 +25,8 @@
         "id": "Rekayasa aplikasi Android native berbasis Kotlin dan Jetpack Compose dengan arsitektur MVVM, sinkronisasi offline, dan notifikasi real-time.",
         "en": "Native Android engineering in Kotlin and Jetpack Compose utilizing clean MVVM architecture, offline caching, and push workflows."
       },
-      "stack": ["Kotlin", "Jetpack Compose", "MVVM", "Room DB", "CameraX", "Firebase FCM", "REST API"],
-      "evidenceSlugs": ["smart-attendance-ai", "parent-notifications", "kepalqu", "salat-detection"]
+      "stack": ["Kotlin", "Jetpack Compose", "Flutter", "Dart", "MVVM", "Room DB", "CameraX", "Firebase FCM", "REST API"],
+      "evidenceSlugs": ["smart-attendance-ai", "parent-notifications", "kepalqu", "salat-detection", "cerita-rakyat-nusantara"]
     },
     {
       "id": "iot-realtime",
@@ -68,7 +68,7 @@
         "en": "Structuring user flows, token-driven design systems, interactive Figma prototypes, and WCAG 2.2 AA accessibility compliance."
       },
       "stack": ["Figma", "Design Tokens", "Information Architecture", "Prototyping", "WCAG 2.2 AA"],
-      "evidenceSlugs": ["techop-id", "orion-studio", "parent-notifications"]
+      "evidenceSlugs": ["techop-id", "orion-studio", "parent-notifications", "cerita-rakyat-nusantara"]
     },
     {
       "id": "delivery-docs",

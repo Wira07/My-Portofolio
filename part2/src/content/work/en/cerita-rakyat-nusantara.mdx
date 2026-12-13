@@ -1,0 +1,151 @@
+---
+title: "Cerita Rakyat Nusantara (SIMANTARA)"
+slug: "cerita-rakyat-nusantara"
+locale: "en"
+summary: "Multi-platform Flutter learning app for Indonesian folklore (16 stories, 4 regions, ~300 questions) with S3 audio, phased quizzes, & teacher CMS."
+category: ["android", "web", "uiux"]
+role: "Flutter Developer & Mobile Architect"
+year: 2026
+duration: "2025–2026 · Research Collaboration with FKIP Universitas Kuningan"
+client: "Indonesian Language Education Research Team · FKIP Universitas Kuningan"
+stack: ["Flutter", "Dart 3.8", "Firebase Auth", "Cloud Firestore", "NevaObjects S3 (MinIO)", "audioplayers", "Provider", "Material 3"]
+cover: "/images/work/cerita-rakyat/banner.jpg"
+coverAlt: "Cerita Rakyat Nusantara (SIMANTARA) Flutter app banner featuring Student Home, Region Picker, and Audio Player screens"
+draft: false
+metrics:
+  - label: "Folklore Stories"
+    value: "16 Stories"
+    note: "4 regions: Kuningan, Yogyakarta, Medan, Bangka"
+  - label: "Bundled Question Bank"
+    value: "~300 Items"
+    note: "~20 questions/story: MCQ, True/False, & Essay"
+  - label: "RBAC Role Tiers"
+    value: "3 Roles"
+    note: "Student, scoped Region Admin, & Super Admin"
+  - label: "UI Screen Coverage"
+    value: "49 Screens"
+    note: "10 Onboarding/Auth, 23 Student & Dark Mode, 16 Admin"
+  - label: "Curriculum Target"
+    value: "Phase C SD"
+    note: "Kurikulum Merdeka Grades 5–6 — Listening Comprehension"
+  - label: "Target Platforms"
+    value: "6 Platforms"
+    note: "Flutter: Android, iOS, Web, Windows, macOS, Linux"
+links: {}
+architecture:
+  title: "Multi-Platform Flutter, Firebase RBAC & NevaObjects S3 Architecture (SIMANTARA)"
+  caption: "Flutter client connects to Firebase Auth + real-time Cloud Firestore for RBAC, regional stories, and quiz evaluation, paired with NevaObjects S3 (MinIO SDK) for narrative audio and artwork storage."
+  nodes:
+    - { id: "flutter", label: "Flutter App (6 OS)", sub: "Android/iOS/Web/Desktop UI", group: "input" }
+    - { id: "auth", label: "Firebase Auth & RBAC", sub: "User, Region Admin, Super Admin", group: "core" }
+    - { id: "firestore", label: "Cloud Firestore", sub: "Stories, Regions, Quizzes, Results", group: "core" }
+    - { id: "s3", label: "NevaObjects S3", sub: "MinIO SDK (Audio & Image)", group: "storage" }
+    - { id: "quiz", label: "Audio-Gated Quiz", sub: "MCQ → T/F → Essay & Grading", group: "output" }
+  edges:
+    - { from: "flutter", to: "auth", label: "Session & Role" }
+    - { from: "auth", to: "firestore", label: "Firestore Rules" }
+    - { from: "flutter", to: "s3", label: "Stream / Upload" }
+    - { from: "firestore", to: "quiz", label: "Sync Scores" }
+  mermaid: |
+    flowchart TD
+      UI["Flutter App (Android / iOS / Web / Desktop)"] --> Theme["ThemeProvider (Provider + SharedPreferences)"]
+      UI --> Local["Local Storage (SharedPreferences: Theme, Favorites, Audio Completion)"]
+      UI --> Auth["Firebase Authentication (Email / Password)"]
+      UI --> DB["Cloud Firestore (Real-time NoSQL + RBAC Rules)"]
+      UI --> S3["NevaObjects S3 Storage (s3.nevaobjects.id via MinIO SDK)"]
+      DB --> AudioGate["Audio Completion Gate -> Quiz (MCQ -> T/F -> Essay) -> quiz_results"]
+gallery:
+  - src: "/images/work/cerita-rakyat/banner.jpg"
+    alt: "Cerita Rakyat Nusantara SIMANTARA banner showcasing Student Home, Region Picker, and Audio Player screens"
+    caption: "Cerita Rakyat Nusantara (SIMANTARA) — multi-platform Flutter app for Kurikulum Merdeka Phase C Indonesian folklore listening comprehension."
+    width: 1280
+    height: 720
+  - src: "/images/work/cerita-rakyat/showcase-eksplorasi.png"
+    alt: "Four student exploration screens: Home, 4-Region Picker, Kuningan Story List, and S3 Audio Player"
+    caption: "Student Flow (Real App Captures): Home carousel, 4-Region Explorer (Kuningan, Yogyakarta, Medan, Bangka), regional SliverAppBar catalog, and S3 audio player."
+    width: 1280
+    height: 720
+  - src: "/images/work/cerita-rakyat/showcase-kuis.png"
+    alt: "Four audio-gated quiz screens: Quiz Structure Info, Multiple Choice, True/False, and Essay Submission"
+    caption: "Phased Quiz Flow (Audio-Gated): 20-question structure overview, Multiple Choice with instant color feedback, True/False, and Essay submission for teacher grading."
+    width: 1280
+    height: 720
+  - src: "/images/work/cerita-rakyat/doc-demo-dosen.jpg"
+    alt: "Wira Sukma Saputra demonstrating the Cerita Rakyat Nusantara Flutter interface and codebase to university lecturers"
+    caption: "Field Documentation — live walkthrough of the Flutter mobile interface and source code with the faculty research team."
+    width: 1024
+    height: 768
+  - src: "/images/work/cerita-rakyat/doc-diskusi-tim.jpg"
+    alt: "Curriculum and user-flow alignment discussion with FKIP Universitas Kuningan lecturers"
+    caption: "Research Team Discussion — aligning Phase C listening comprehension learning objectives, quiz pacing, and regional admin workflows."
+    width: 1024
+    height: 768
+  - src: "/images/work/cerita-rakyat/doc-review-antarmuka.jpg"
+    alt: "Wira Sukma Saputra reviewing mobile UI layout and navigation details with research supervisors"
+    caption: "UI & UX Review — evaluating student navigation hierarchy, onboarding slides, and audio player controls prior to pilot evaluation."
+    width: 1024
+    height: 768
+featured: false
+order: 9
+---
+
+## Context
+
+**Cerita Rakyat Nusantara (SIMANTARA)** (`ceritarakyatapp` v1.0.0+1) is a multi-platform Flutter audio-storytelling and interactive comprehension app designed to preserve Indonesian folklore for elementary school learners (**Kurikulum Merdeka — Bahasa Indonesia Phase C, Grades 5–6, Listening Comprehension**), while equipping teachers and administrators with an in-app Content Management System (CMS) and essay grading workflow.
+
+As documented in `education_onboarding_screen.dart`, the curriculum focuses on three pedagogical objectives: analyzing intrinsic folklore elements through audio narration, retelling story event sequences, and identifying five core cultural values (**Moral, Socio-Cultural, Religious, Educational, and Historical**).
+
+### Development Team Credits (Recorded In-App)
+
+| Role | Name |
+| :--- | :--- |
+| **Team Lead** | Sun Suntini, M.Pd |
+| **Research Members** | Figiati Indra Dewi, M.Pd; Marlina Eliyanti Simbolon, M.Pd |
+| **Voice Actors** | Ijal Rijal, Aan Risnawati, Fajar Setiana |
+| **Application Engineer** | Wira Sukma Saputra, S.Kom |
+| **Ambient Music Composer** | Riyan Rizki Dermawan, S.Pd |
+
+## Problem
+
+1. **Listening Assessments Must Verify Actual Audio Completion** — If quizzes remain unlocked by default, elementary students can guess multiple-choice answers without listening to the folklore narration first.
+2. **Multi-Region Content Curation with Strict Scope Isolation** — Each region requires its own curated folklore library and regional custodian; regional admins must only manage stories inside their assigned province without modifying other regions.
+3. **Cross-Platform Media Upload & Streaming (Web + Mobile)** — Teachers need to upload story artwork and audio tracks (`.mp3`, `.wav`, `.aac`, `.m4a`, `.ogg`, `.flac`, `.wma`) seamlessly from both desktop/Web (`Uint8List` bytes) and native Android/iOS (`File` path).
+4. **High Question Authoring & Essay Grading Overhead** — Creating ~20 questions per story (~300 bundled items across 16 stories) one-by-one on mobile is slow without bulk script parsing and integrated teacher essay grading.
+
+## Approach & Technical Trade-Offs
+
+- **Single Flutter Codebase + Dual-Persona Design System (`app_theme.dart`)**: One Dart `^3.8.1` codebase targets Android, iOS, Web, Windows, macOS, and Linux (portrait-locked on mobile) with two tailored personas: a playful **Student UI** (4 bottom tabs: `Beranda`, `Favorit`, `Kuis`, `Profile`; rounded `20px–28px` cards, vibrant accents, synced Dark/Light mode) and a clean **Admin UI** for teachers (6 bottom tabs: `Beranda`, `Kuis`, `Tambah`, `Profile`, `Pengguna`, `Nilai`).
+- **Object Storage Migration from Appwrite to NevaObjects S3 (`minio` SDK)**: Migrated artwork and audio storage to S3-compatible object storage (`s3.nevaobjects.id`) using `minio ^3.5.8`. *Trade-off*: requires explicit byte-stream vs file-path upload handling across Web/Mobile and moving client-side keys to backend pre-signed URLs before public release.
+- **Dual-Layer 3-Tier RBAC (App + `firestore.rules`)**: Enforces boundaries across `user` (Student), `region_admin` (`region` locked in UI and validated via `region == getAdminRegion()` in Firestore Rules), and `super_admin` (cross-region CRUD, user management, analytics, and database normalization).
+- **Audio-Gated & Phase-Based Quiz Engine (`AudioCompletionService` + `StoryQuizScreen`)**: The **Start Quiz** button in `StoryDetailScreen` and story cards inside `QuizScreen` remain locked until `audioplayers` fires `PlayerState.completed`. Quizzes progress sequentially through `Multiple Choice` → `MCQ Score` → `True/False` → `T/F Score` → `Essay` → `Final Result` with instant green/red feedback and zero backtracking.
+- **Full Teacher CMS with Regex Bulk Import & Essay Grading**: Includes compressed S3 image uploads (max `1920×1080`, quality `85`, `5 MB` cap) and audio uploads, dynamic region CRUD with `ReorderableListView` drag-and-drop ordering, a 16-story auto-mapper, batched ~300-item question seeder, **Bulk Text Import Parser** (regex detection for MCQ, True/False, Essay, Ordering), and a **Teacher Essay Grading Dialog** that automatically recalculates `totalScore` and `percentage` in Firestore.
+
+## Architecture
+
+### Bundled Regional Folklore Catalog (4 Regions, 16 Stories)
+
+| Region | Identity Color | Folklore Titles |
+| :--- | :--- | :--- |
+| **Kuningan** (3 stories) | `#6A4E23` (Brown) | Asal Usul Kota Kuningan Jawa Barat; Asal Usul Desa Subang Kuningan Jawa Barat; Legenda Kolam Keramat Cigugur |
+| **Yogyakarta** (4 stories) | `#8B0000` (Maroon) | Roro Jonggrang dan Candi Prambanan; Asal Usul Kali Gajah Wong; Asal Usul Gubuk Rubuh; Asal Usul Gunung Merapi |
+| **Medan** (4 stories) | `#1E5631` (Forest Green) | Danau Toba; Anak Durhaka dari Mandailing (Sampuraga); Sejarah Batu Gantung; Si Beru Dayang dari Karo |
+| **Bangka** (5 stories) | `#0077B6` (Ocean Blue) | Asal Usul Nama Pulau Bangka; Gong Pusaka Nenek; Kaki Pelanduk Tidak Berbulu; Kelingking; Terjadinya Sungai Kepo (Kepoh) |
+
+### Data Persistence Layer (Cloud Firestore + SharedPreferences)
+
+- **Cloud Firestore Collections**: `users` (profiles & roles), `admin` (`super_admin` / `region_admin` with optional `region`), `admin_stories` (story text, S3 media URLs, duration seconds, characters, setting, moral wisdom), `regions` (display metadata, icons, gradient hexes, display order), `quizzes` (MCQ, True/False, Essay, Ordering questions), and `quiz_results` (per-section scores and essay text awaiting teacher review; indexed via `userId ASC + completedAt DESC`).
+- **Local Storage (`SharedPreferences`)**: `dark_mode_enabled`, `favorite_stories`, `completed_audio_story_ids`, `rememberMe`, `userRole`, `notifications_enabled`, and `selected_language`.
+
+## Outcomes
+
+- **49 Production-Candidate UI Screens Built:** Spanning **10 Onboarding/Auth screens** (including 4 Kurikulum Merdeka learning modules), **23 Student screens** (with Dark Mode, regional filtering, S3 audio player, and phased quiz), and **16 Admin/Teacher screens** (story/region CMS, bulk question importer, analytics, and essay grading).
+- **Verified Audio-Gated & Phased Quiz Flow:** Recorded in real app walkthroughs—students browse the 4 regions, play S3 story narration, unlock the 20-question breakdown, complete MCQ and True/False phases with instant feedback, and submit 5 essay answers for teacher grading.
+- **Faculty Pilot Walkthrough & Review:** Demonstrated and evaluated live with Indonesian Language Education faculty researchers at FKIP Universitas Kuningan.
+
+## Lessons Learned & Technical Audit
+
+Section 10 of the PRD transparently tracks technical hardening priorities before broad public rollout:
+
+1. **Move S3 Credentials & Add Missing Feedback Rules**: Replace client-embedded NevaObjects S3 keys with backend pre-signed URL generation and add explicit write rules for the `feedback` collection in `firestore.rules` (currently blocked by default-deny).
+2. **Schema Alignment Across History & Admin Forms**: Align `activity_history_screen.dart` score field keys (`totalScore`, `pgCorrect`, `tfCorrect`, `percentage`), expose `fullStory`/`category`/`description` inputs on story CRUD screens, wire the `ordering` question type into `StoryQuizScreen`, and link `MigrationScreen` into admin quick actions.
+3. **Keep the PRD Synchronized with Code**: Updating legacy references (such as Appwrite vs actual NevaObjects S3 via MinIO) ensures engineering documentation reflects true production architecture.

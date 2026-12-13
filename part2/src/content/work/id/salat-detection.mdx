@@ -1,88 +1,166 @@
 ---
-title: "Deteksi Gerakan Salat (YOLO11 → TFLite)"
+title: "SalatLens AI — Deteksi Gerakan Salat (YOLO11n → TFLite)"
 slug: "salat-detection"
 locale: "id"
-summary: "Model pengenalan 7 kelas gerakan salat berbasis YOLO11 yang dikonversi ke TFLite dan diintegrasikan langsung ke aplikasi Android Kotlin."
-category: ["ai", "android"]
+summary: "Aplikasi Android on-device (YOLO11n + TFLite) untuk deteksi 7 gerakan salat real-time, pelacak rakaat, dan uji foto galeri 100% offline."
+category: ["ai", "android", "uiux"]
 role: "AI Pipeline & Android TFLite Engineer"
-year: 2025
-duration: "TODO_METRIC"
-client: "Riset & Aplikasi Edukasi Mobile"
-stack: ["Python", "YOLO11", "TensorFlow Lite", "Kotlin", "CameraX", "NNAPI / GPU Delegate"]
-cover: "/images/work/salat-detection.png"
-coverAlt: "Cetak biru integrasi model 7 kelas YOLO11 ke Android TFLite"
-draft: true
+year: 2026
+duration: "2025–2026 · Riset, Pipeline AI, Uji Perangkat & UI"
+client: "Riset & Aplikasi Edukasi Mobile (On-Device Islamic Prayer Assistant)"
+stack: ["Python", "Ultralytics YOLO11n", "TensorFlow Lite 2.16.1", "Kotlin", "CameraX 1.4.1", "GPU Delegate + CPU Fallback", "Material 3", "SQLite", "Jetpack DataStore"]
+cover: "/images/work/salat-lens/banner.jpg"
+coverAlt: "Banner SalatLens AI menampilkan layar Beranda, Detail Sesi, dan Uji Deteksi dari Galeri pada Android"
+draft: false
 metrics:
   - label: "Jumlah Kelas Gerakan"
     value: "7 Kelas"
-    note: "Klasifikasi postur utama secara lokal"
-  - label: "Waktu Inference per Frame"
-    value: "TODO_METRIC"
-    note: "Bervariasi antar chipset ponsel Android"
+    note: "raising, ruku, sitting, sujud, takbeer, tashhud, tasleem"
   - label: "Ukuran Model TFLite"
-    value: "TODO_METRIC"
-    note: "Menunggu finalisasi profil kuantisasi INT8/FP16"
-links: {}
+    value: "10.14 MiB"
+    note: "best.tflite · 10.632.508 byte, FP32, 355 operator"
+  - label: "Waktu Inference / Frame"
+    value: "~760–1176 ms"
+    note: "CPU 4-thread di RMX3710 (Android 15) + letterbox & NMS"
+  - label: "Privasi & Jaringan"
+    value: "100% Offline"
+    note: "0 byte video atau foto dikirim ke server eksternal"
+  - label: "Pengujian Otomatis"
+    value: "14 Test"
+    note: "10 JVM Unit Test + 4 Device Instrumented Test lulus"
+  - label: "Cakupan Antarmuka"
+    value: "13 Layar"
+    note: "Material 3 Light & Dark, 5 tab, edge-to-edge Android 15"
+links:
+  repo: "https://github.com/Wira07/salatlens"
 architecture:
-  title: "Konversi Model YOLO11 ke TFLite On-Device Android"
-  caption: "Seluruh deteksi 7 kelas postur berjalan lokal di perangkat tanpa mengirim stream kamera ke server."
+  title: "Pipeline AI On-Device SalatLens AI (YOLO11n → TFLite + PrayerTracker)"
+  caption: "Seluruh pra-pemrosesan letterbox 640×640, inferensi NCHW planar best.tflite, NMS (IoU 0.45), smoothing, dan pelacakan rakaat berjalan lokal di perangkat Android."
   nodes:
-    - { id: "yolo", label: "YOLO11 Model", sub: "Pelatihan 7 Kelas Gerakan", group: "input" }
-    - { id: "tflite", label: "TFLite Converter", sub: "Kuantisasi FP16 / INT8", group: "core" }
-    - { id: "camx", label: "Kotlin CameraX", sub: "ImageAnalysis Buffer", group: "core" }
-    - { id: "interp", label: "TFLite Interpreter", sub: "NMS & Post-Processing", group: "storage" }
-    - { id: "feedback", label: "Umpan Balik UI", sub: "Label Postur & Panduan", group: "output" }
+    - { id: "input", label: "CameraX / Galeri", sub: "RGBA_8888 + Rotasi & Mirror", group: "input" }
+    - { id: "prep", label: "Letterbox 640×640", sub: "fillInputFloats (NCHW FP32)", group: "core" }
+    - { id: "tflite", label: "TFLite best.tflite", sub: "355 Op · GPU/CPU Fallback", group: "core" }
+    - { id: "post", label: "Decode & NMS", sub: "IoU 0.45 + Vote 3/5/8 Frame", group: "core" }
+    - { id: "tracker", label: "PrayerTracker & DB", sub: "Overlay HUD, Rakaat, SQLite", group: "output" }
   edges:
-    - { from: "yolo", to: "tflite", label: "Export" }
-    - { from: "tflite", to: "interp", label: "Bundle Asset" }
-    - { from: "camx", to: "interp", label: "RGB Tensor" }
-    - { from: "interp", to: "feedback", label: "7-Class Output" }
+    - { from: "input", to: "prep", label: "RGB Frame" }
+    - { from: "prep", to: "tflite", label: "[1,3,640,640]" }
+    - { from: "tflite", to: "post", label: "[1,11,8400]" }
+    - { from: "post", to: "tracker", label: "Postur Stabil" }
   mermaid: |
     flowchart LR
-      M[YOLO11 7-Class Weights] --> C[ONNX / TFLite Export + Quantization]
-      C --> A[Android Assets .tflite]
-      CAM[CameraX Analyzer Kotlin] --> INT[TFLite Interpreter + NMS]
-      A --> INT
-      INT --> UI[Overlay Status Gerakan Real-Time]
+      A["CameraX ImageAnalysis (RGBA_8888)"] --> B["Rotasi & Mirror Matrix"]
+      G["Galeri / 7 Foto Contoh (inScaled=false)"] --> B
+      B --> C["Letterbox 640x640 (RGB 114,114,114)"]
+      C --> D["fillInputFloats (NCHW Planar FP32)"]
+      D --> E["TFLite Interpreter (best.tflite)"]
+      E --> F["Decode [1, 11, 8400] + NMS (IoU 0.45)"]
+      F --> H["CameraOverlayView (Bounding Box + % Confidence)"]
+      F --> I["Temporal Smoothing (Majority Vote 3/5/8 Frame)"]
+      I --> J["PrayerTracker (Rakaat, Skor Urutan, Peringatan)"]
+      J --> K["SQLite (Session & MovementEvent) + SessionSummary"]
 gallery:
-  - src: "/images/work/salat-detection.png"
-    alt: "Diagram konversi YOLO11 ke TFLite di Android"
-    caption: "Arsitektur inference lokal on-device tanpa ketergantungan internet."
-    width: 1280
-    height: 800
+  - src: "/images/work/salat-lens/banner.jpg"
+    alt: "Banner SalatLens AI menampilkan layar Detail Sesi, Beranda, dan Uji Deteksi dari Galeri"
+    caption: "Banner SalatLens AI — pratinjau layar Detail Sesi, Beranda Material 3, dan Uji Deteksi dari Galeri pada perangkat Android."
+    width: 1024
+    height: 576
+  - src: "/images/work/salat-lens/ui-mockup.png"
+    alt: "Mockup Material 3 SalatLens AI 6 layar utama pada ukuran 360x800 dp"
+    caption: "UI Mockup (6 Layar Utama — Material 3 Emerald-Gold): Beranda, Pilih Salat & Mode, Riwayat Latihan, Detail Sesi, Uji Deteksi Galeri, dan Hasil Deteksi Foto."
+    width: 721
+    height: 1024
+  - src: "/images/work/salat-lens/wireframe.png"
+    alt: "Wireframe low-fidelity 6 layar utama SalatLens AI dengan anotasi komponen"
+    caption: "Wireframe Low-Fidelity (6 Layar W01–W06) beserta anotasi struktur tata letak sebelum visual polish Material 3."
+    width: 667
+    height: 1024
 featured: false
 order: 8
 ---
 
 ## Konteks
 
-Aplikasi pembelajaran ibadah membutuhkan umpan balik langsung bagi pengguna ketika berlatih urutan gerakan salat tanpa harus selalu terhubung ke koneksi internet berkecepatan tinggi maupun mengirimkan video pribadi ke server cloud.
+Aplikasi pembelajaran ibadah membutuhkan umpan balik langsung (*real-time*) bagi pengguna ketika berlatih urutan gerakan salat—seperti pengenalan postur saat itu juga, saran gerakan berikutnya, serta penghitung rakaat otomatis—tanpa harus bergantung pada koneksi internet berkecepatan tinggi maupun mengirimkan video pribadi pengguna ke server cloud.
+
+**SalatLens AI** dirancang untuk menjawab kebutuhan tersebut melalui tiga mode utama pada 6 jenis salat (`Subuh`, `Zuhur`, `Asar`, `Magrib`, `Isya`, dan `Salat Sunnah`):
+
+1. **Mode Latihan (`PRACTICE`)** — Memberikan panduan gerakan berikutnya, menghitung skor kesesuaian urutan, dan memunculkan peringatan jika gerakan menyimpang atau jumlah rakaat kurang/berlebih.
+2. **Mode Bebas (`FREE`)** — Mencatat urutan gerakan yang terdeteksi secara bebas tanpa penalti urutan.
+3. **Mode Pengingat Rakaat (`REMINDER`)** — Antarmuka minimalis dengan angka rakaat berukuran besar agar pengguna tetap khusyuk dan tidak lupa hitungan rakaat.
+
+> **Disclaimer Fikih:** *SalatLens adalah alat bantu belajar. Hasil deteksi AI bukan penentu sah atau tidaknya salat. Silakan merujuk guru atau ulama untuk hukum fikih.*
 
 ## Masalah
 
-1. **Keterbatasan privasi & jaringan**: Mengirim frame kamera terus-menerus ke server menimbulkan latensi tinggi sekaligus isu privasi pengguna.
-2. **Perbedaan format tensor antara Python dan Android**: Output tensor YOLO harus dipetakan ulang dengan benar pada sisi Kotlin (skala koordinat, orientasi rotasi kamera, dan Non-Maximum Suppression).
-3. **Keseimbangan akurasi vs ukuran APK**: Model deteksi penuh terlalu berat untuk dijalankan langsung di ponsel Android tanpa konversi dan kuantisasi.
+Dalam membangun dan menstabilkan aplikasi ini dari tahap model Python hingga berjalan mulus di perangkat Android nyata, terdapat lima tantangan teknis utama:
+
+1. **Keterbatasan Privasi & Latensi Jaringan** — Mengirim *frame* kamera terus-menerus ke server inferensi menimbulkan latensi tinggi, konsumsi kuota data, ketergantungan internet, serta isu privasi serius karena merekam aktivitas ibadah di ruang pribadi.
+2. **Ketidakcocokan Format Tensor antara Python (YOLO11) dan Android (TFLite)** — Model `best.tflite` hasil ekspor Ultralytics YOLO11n memiliki tensor input **`[1, 3, 640, 640]` (NCHW / *channels-first*)**, sementara implementasi awal di Kotlin menulis piksel dalam format **NHWC (`[1, 640, 640, 3]`, *interleaved* RGB)**. Karena total ukuran *byte* sama (`4.915.200 byte`), TFLite tidak melempar *exception*—tetapi model menerima citra teracak sehingga tidak menghasilkan deteksi sama sekali. Koordinat kotak ter-normalisasi (`1/640`), rotasi sensor kamera, *mirroring* kamera depan, pemetaan balik *letterbox* ke `PreviewView` (`FILL_CENTER`), dan *Non-Maximum Suppression* (NMS) juga harus ditangani presisi di Kotlin.
+3. **Keseimbangan Ukuran Model, Memori Frame, & Akurasi** — Menjalankan model deteksi objek penuh berulang kali dari *stream* CameraX (`RGBA_8888`) berisiko memicu lonjakan alokasi *Bitmap* dan *array* `FloatArray`/`IntArray` setiap frame, menyebabkan *GC churn* maupun kehabisan memori di perangkat menengah.
+4. **Stabilitas *Concurrency* & *Lifecycle* Interpreter TFLite** — Inisialisasi `SalatDetector` di `Dispatchers.IO`, inferensi di `cameraExecutor`, dan pemanggilan `shutdownNow()` + `close()` di *Main Thread* pada `onDestroy()` memicu *race condition* `IllegalStateException: The Interpreter has already been closed` saat frame masih diproses, melanggar *thread-affinity* `GpuDelegate`, serta menyebabkan pemanggilan ganda `finishAndSaveSession()` ketika sesi selesai.
+5. **Fluktuasi Prediksi (*Jitter*) & Detail UX Android 15** — Prediksi tunggal per frame mudah berkedip saat transisi gerakan; sementara pada sisi UI, *edge-to-edge* Android 15 (`targetSdk = 37`), orientasi EXIF foto galeri, serta validasi `stepSize` Material `Slider` (nilai tersimpan non-kelipatan `0.05` memicu *crash* `BaseSlider.validateValues`) perlu ditangani secara defensif.
 
 ## Pendekatan & Keputusan Teknis (Trade-Off)
 
-- **On-Device Inference dengan TensorFlow Lite dibanding Cloud API**: Memilih menjalankan model 7 kelas secara penuh di perangkat menjamin latensi rendah, nol biaya server GPU per pengguna, dan privasi video terjaga 100%. *Trade-off*: membutuhkan penyesuaian ketat pada ukuran input tensor dan *Non-Maximum Suppression* manual di Kotlin.
-- **Konversi Bertahap YOLO11 → TFLite Terkuantisasi**: Memangkas ukuran bobot dan memanfaatkan akselerator Android (NNAPI / GPU delegate dengan fallback CPU) agar tetap stabil pada perangkat target.
+- **On-Device Inference (TFLite) dibanding Cloud API**: Menjalankan model 7 kelas langsung di perangkat menjamin nol biaya server GPU, bekerja 100% *offline*, dan menjaga privasi video. *Trade-off*: tim harus menangani pra-pemrosesan piksel (*letterbox* + normalisasi), penyesuaian layout tensor, dan NMS secara manual di Kotlin, serta menerima latensi CPU lebih tinggi (~0,76–1,18 detik per frame) dibanding GPU server.
+- **Deteksi Shape Tensor Dinamis + *Pre-Allocated Buffers***: `SalatDetector` membaca shape tensor input & output saat inisialisasi (`isInputChannelFirst` dan `isShapeChannelFirst`), lalu menggunakan `SalatDetector.fillInputFloats()` untuk menyusun buffer NCHW *planar* (`R...G...B...`) atau NHWC *interleaved* secara dinamis. *Letterbox* memakai ulang satu `Bitmap` `640×640` dan `Canvas` tunggal (`outputBitmap`), sementara buffer input/output (`inputBuffer`, `inputFloats`, `pixelValues`, `outputArrayChannelFirst/Last`) dialokasikan sekali saja per instans detector.
+- ***Single-Thread Executor* + *GPU Delegate dengan CPU Fallback Otomatis***: Seluruh siklus hidup `SalatDetector` (`init`, `detectFromImageProxy`, dan `close()`) dikunci berjalan pada satu `ExecutorService` tunggal (`cameraExecutor` di kamera, `detectorExecutor` di deteksi foto), dengan `imageAnalysis?.clearAnalyzer()` dan `executor.shutdown()` terurut serta penjagaan `isActivityActive` dan `AtomicBoolean` (`isFinishingSession`). Jika GPU Delegate gagal inisialisasi atau gagal saat `run()`, detector otomatis membuat ulang interpreter CPU (`useGpu = false`) dan mengulang inferensi sekali.
+- ***Temporal Smoothing* + Mesin Status `PrayerTracker`**: Hasil per frame disaring menggunakan jendela *majority vote* (`3`, `5`, atau `8` frame) sebelum masuk ke `PrayerTracker` (`minDurationMs = 400 ms`). Pendekatan deterministik ini menjaga respons tetap stabil tanpa melatih ulang model *sequence* terpisah, sekaligus mendeteksi urutan meleset (`SEQUENCE_STRAY`), salam terlalu awal (`UNDER_RAKAAT`), dan rakaat berlebih (`OVER_RAKAAT`).
+- **Penyimpanan Lokal SQLite + DataStore dengan Penyimpanan Eksplisit**: Riwayat sesi dan *timeline* gerakan disimpan di SQLite (`SalatDatabaseHelper` + `SessionDao`). Preferensi pengguna disimpan lewat DataStore dengan sanitasi otomatis nilai slider (`SettingsRepository.snapThresholdToStep`) serta tombol **Simpan Pengaturan** eksplisit (`saveAllSettings`) agar perubahan tidak tersimpan setengah jalan.
+- **Material 3 *Emerald-Gold* + 5-Tab Bottom Navigation & Uji Foto 1-Ketuk**: Antarmuka diperbarui ke desain *Emerald-Teal & Warm-Gold* dengan **Bottom Navigation Bar** (`Beranda`, `Riwayat`, `Latihan`, `Panduan`, `Setelan`), *window insets* Android 15 via `BottomNavHelper`, serta 7 contoh foto bawaan (`res/drawable/sample_salat_*.jpg`) di `PhotoDetectActivity` dan `GuideDetailActivity` agar pengguna dapat menguji deteksi kapan saja tanpa perlu menyiapkan foto sendiri.
 
 ## Arsitektur
 
-Model 7 kelas dilatih menggunakan Python YOLO11, diekspor ke berkas `.tflite`, dibundel sebagai aset di aplikasi Android, dan dijalankan oleh `CameraX ImageAnalysis` yang memperbarui overlay antarmuka secara real-time.
+### Spesifikasi Internal Model (`best.tflite`)
+
+Hasil inspeksi struktur FlatBuffer pada `app/src/main/assets/best.tflite`:
+
+- **Arsitektur & Versi:** Ultralytics YOLO11n (`task: detect`, `imgsz: [640, 640]`, `355` operator TFLite)
+- **Dataset Pelatihan:** *Salat Posture Recognition Dataset by Belkis Hassani* (`7` kelas)
+- **Input Tensor (`Tensor[0]`):** `serving_default_args_0`, shape `[1, 3, 640, 640]`, tipe `FLOAT32`, langsung diikuti `op[0] = TRANSPOSE(perm=[0, 2, 3, 1])` di dalam grafik model
+- **Output Tensor (`Tensor[573]`):** `serving_default_output_0_output`, shape `[1, 11, 8400]`, tipe `FLOAT32` (sudah melewati `op[352] = LOGISTIC` untuk 7 skor kelas dan `op[353] = MUL(1/640)` untuk koordinat `cx, cy, w, h` ter-normalisasi `[0..1]`)
+
+| Class ID | Label Model (`labels.txt`) | Nama Gerakan (`Movement.kt`) |
+| :---: | :--- | :--- |
+| `0` | `raising` | I'tidal |
+| `1` | `ruku` | Ruku' |
+| `2` | `sitting` | Duduk di Antara Dua Sujud |
+| `3` | `sujud` | Sujud |
+| `4` | `takbeer` | Takbiratul Ihram |
+| `5` | `tashhud` | Tasyahud |
+| `6` | `tasleem` | Salam |
+
+### Struktur Modul Kode Utama
+
+- `ml/` — `SalatDetector.kt`, `Letterbox.kt`, `DetectionResult.kt`
+- `domain/` — `PrayerTracker.kt`, `Movement.kt`, `PrayerType.kt`, `PrayerMode.kt`, `PrayerTrackerState.kt`, `PrayerWarning.kt`
+- `data/` — `SalatDatabaseHelper.kt`, `SessionDao.kt`, `SessionEntity.kt`, `MovementEventEntity.kt`, `SettingsRepository.kt`
+- `ui/` — `DetectionActivity.kt`, `CameraOverlayView.kt`, `PhotoDetectActivity.kt`, `HomeActivity.kt`, `SelectPrayerActivity.kt`, `SessionSummaryActivity.kt`, `HistoryActivity.kt`, `GuideActivity.kt`, `SettingsActivity.kt`, `BottomNavHelper.kt`
 
 ## Hasil
 
-- Aplikasi Android mampu memuat dan menjalankan deteksi 7 kelas gerakan langsung dari kamera secara offline.
-- Benchmark latensi milidetik dan ukuran berkas kuantisasi final masih tercatat sebagai draft terverifikasi sampai pengujian lintas perangkat selesai.
+- **Pipeline Kamera & Deteksi Foto Berfungsi Akurat:** Setelah perbaikan layout input NCHW dan penskalaan koordinat, *bounding box*, nama gerakan, dan persentase keyakinan muncul tepat pada subjek di kamera maupun layar **Deteksi Foto**.
+- **Bebas *Force Close*:** Crash `The Interpreter has already been closed` dan crash `BaseSlider.validateValues` (`0.46363637` non-kelipatan `0.05`) teratasi tuntas dan terverifikasi langsung di perangkat `RMX3710 - Android 15` (`0` crash pada `logcat -b crash`).
+- **Hasil Uji Nyata 7 Foto Contoh pada `best.tflite` (`RMX3710 - Android 15`, threshold `0.45`):**
+
+| Gerakan Target | File Drawable | Prediksi `best.tflite` | Keyakinan | Catatan Evaluasi |
+| :--- | :--- | :--- | :---: | :--- |
+| **Takbiratul Ihram** | `sample_salat_takbeer.jpg` | `takbeer` | **98,5%** | Terdeteksi sangat stabil |
+| **Ruku'** | `sample_salat_ruku.jpg` | `ruku` | **92,0%** | Terdeteksi akurat (tampak samping) |
+| **Sujud** | `sample_salat_sujud.jpg` | `sujud` | **87,2%** | Terdeteksi akurat (tampak samping) |
+| **Tasyahud** | `sample_salat_tashhud.jpg` | `tashhud` | **82,8%** | Terdeteksi akurat (telunjuk mengarah) |
+| **Duduk** | `sample_salat_sitting.jpg` | `tashhud` *(tumpang tindih)* | **82,3%** | Siluet duduk samping sangat mirip tasyahud pada detektor berbasis box |
+| **Salam** | `sample_salat_tasleem.jpg` | `sitting` *(tumpang tindih)* | **68,3%** | Pada 1 frame statis, postur duduk lebih dominan daripada tolehan kepala |
+| **I'tidal** | `sample_salat_raising.jpg` | *Di bawah `0.45`* | — | Skor mentah `17,1%` pada uji ambang rendah (`0.05`); kelas transisi berdiri sensitif terhadap sudut/dataset |
+
+- **Status Pengujian Otomatis:**
+  - **JVM Unit Test (`.\gradlew.bat testDebugUnitTest`):** **10/10 Lulus** (`ExampleUnitTest`, `PrayerTrackerTest`, `SalatDetectorPreprocessingTest`, `SettingsThresholdSnapTest`).
+  - **Device Instrumented Test (`.\gradlew.bat connectedDebugAndroidTest` pada `RMX3710 - 15`):** **4/4 Lulus** (`ExampleInstrumentedTest`, `SalatDetectorInstrumentedTest`, `SampleDrawablesVerificationTest`).
 
 ## Pelajaran
 
-Keberhasilan AI di Android ditentukan di titik perbatasan antara Python dan Kotlin: memverifikasi dimensi tensor, normalisasi warna (RGB vs BGR), dan rotasi sensor kamera sejak hari pertama menghemat puluhan jam debugging.
-
-## Galeri
-
-Cetak biru arsitektur konversi dan eksekusi terlampir di atas.
-
+1. **Verifikasi Kontrak Tensor di Perbatasan Python ↔ Kotlin Sejak Hari Pertama**: Kesalahan format input **NCHW vs NHWC** tidak memicu *runtime error* karena jumlah *byte*-nya sama, tetapi diam-diam menghancurkan seluruh fitur visual yang diterima model. Memeriksa shape tensor input/output langsung dari metadata FlatBuffer dan menuliskannya ke dalam test otomatis (`SalatDetectorInstrumentedTest`) menghemat banyak jam *debugging*.
+2. **Satu Thread untuk Seluruh Siklus Hidup Interpreter TFLite**: Menempatkan inisialisasi, inferensi frame, dan penutupan (`close()`) pada satu *single-thread executor* menghilangkan *race condition* penutupan interpreter sekaligus memenuhi kebutuhan *thread-affinity* delegasi akselerator (GPU).
+3. **Keterbatasan Detektor *Single-Frame Bounding Box* pada Gerakan yang Mirip**: Postur yang hampir identik secara siluet global—seperti *sitting*, *tashhud*, dan *tasleem* (yang hanya berbeda di posisi jari atau arah kepala)—memiliki batas pemisahan pada YOLO11n berbasis kotak utuh tubuh. Untuk pengembangan lanjutan, memadukan *pose estimation* (keypoint kepala/tangan) atau model *temporal sequence* serta kuantisasi FP16/INT8 berpotensi memangkas latensi dari ~1 detik ke `<150 ms` sekaligus membedakan postur duduk secara lebih presisi.
+4. **Penanganan Defensif Nilai Tersimpan & Sistem Bar Android 15**: Komponen UI seperti Material `Slider` melempar *fatal exception* bila menerima nilai lama yang tidak selaras dengan `stepSize`, dan Android 15 mewajibkan pengelolaan `WindowInsetsCompat.Type.systemBars()` pada setiap layar termasuk layar sekunder.

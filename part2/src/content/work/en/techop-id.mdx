@@ -2,93 +2,182 @@
 title: "techop.id"
 slug: "techop-id"
 locale: "en"
-summary: "Official digital agency web platform built with Laravel Blade and Tailwind CSS featuring an interactive project consultation flow."
+summary: "3-role Laravel software-house platform uniting public showcase, Admin CMS, Staff POS & exports, and a Client Portal with 5-stage tracking — 40 screens."
 category: ["web", "uiux"]
-role: "Lead UI/UX & Full-Stack Laravel Developer"
+role: "Lead Full-Stack Laravel & UI/UX Engineer"
 year: 2026
-duration: "4 weeks"
+duration: "Multi-phase · Public Site, 3 Role Panels & Client Portal"
 client: "techop.id Digital Agency"
-stack: ["Laravel", "Blade Templates", "Tailwind CSS", "JavaScript", "Figma Design System"]
-cover: "/images/projects/portfolio-techop-home.png"
-coverAlt: "Landing interface of techop.id digital agency web platform"
+stack: ["Laravel", "Blade Templates", "Tailwind CSS", "AdminLTE 4", "Bootstrap 5", "MySQL", "Email OTP & RBAC", "PDF/Excel/Word Export"]
+cover: "/images/work/techop-id/banner.jpg"
+coverAlt: "techop.id enterprise web platform banner featuring Public Landing Page, Admin Dashboard, and Client Project Tracking Portal"
 draft: false
 metrics:
-  - label: "Structured Service Tracks"
-    value: "4 Tracks"
-    note: "Web, UI/UX Figma, Mobile App, Game Dev"
-  - label: "Lead Conversion Rate"
-    value: "TODO_METRIC"
-    note: "Post-launch analytics tracking in progress"
+  - label: "RBAC Role Panels"
+    value: "3 Roles"
+    note: "Administrator (/admin), Staff POS (/staff), & Client Portal (/panel)"
+  - label: "Documented UI"
+    value: "40 Screens"
+    note: "10 Public, 15 Admin CMS, 5 Staff POS, & 10 Client Portal"
+  - label: "Live Project Stages"
+    value: "5 Stages"
+    note: "Start → Design → Development → Testing → Launch"
+  - label: "Financial Exports"
+    value: "3 Formats"
+    note: "Staff revenue & invoice reporting in PDF, Excel, & Word"
+  - label: "Admin KPI Cards"
+    value: "8 KPI"
+    note: "Orders, messages, services, portfolios, blogs, team, users & 7d chart"
+  - label: "Auth Security"
+    value: "OTP Email"
+    note: "Client email OTP verification, rate throttling, & HTTP 403 guards"
 links: {}
 architecture:
-  title: "techop.id Server-Rendered Agency Architecture & Consultation Flow"
-  caption: "Laravel Blade SSR paired with lightweight vanilla interactive consultation components."
+  title: "techop.id Multi-Role Architecture: Public → RBAC Middleware → 3 Operational Panels"
+  caption: "Public Laravel + Tailwind CSS site unified with centralized authentication (client email OTP, rate throttling, and strict /admin, /staff, /panel isolation)."
   nodes:
-    - { id: "visitor", label: "Prospective Client", sub: "Desktop & Mobile Browser", group: "input" }
-    - { id: "laravel", label: "Laravel Router", sub: "Blade SSR + Vite Assets", group: "core" }
-    - { id: "sim", label: "Consultation Module", sub: "Interactive Scope Q&A", group: "core" }
-    - { id: "content", label: "Service Catalog", sub: "Packages & Team Profiles", group: "storage" }
-    - { id: "wa", label: "WhatsApp / Leads", sub: "Direct Engineering Intake", group: "output" }
+    - { id: "public", label: "Public Showcase", sub: "Tailwind + Blade + Intake", group: "input" }
+    - { id: "auth", label: "Auth & Email OTP", sub: "Throttle + NotDisposableEmail", group: "core" }
+    - { id: "mw", label: "3-Role Middleware", sub: "AdminMW, StaffMW, Verified Auth", group: "core" }
+    - { id: "ops", label: "Admin & Staff Panels", sub: "15-Module CMS + POS & Exports", group: "storage" }
+    - { id: "client", label: "Client Portal (/panel)", sub: "5-Stage Tracking, PDF & Forum", group: "output" }
   edges:
-    - { from: "visitor", to: "laravel", label: "HTTP Request" }
-    - { from: "content", to: "laravel", label: "Hydrate Views" }
-    - { from: "laravel", to: "sim", label: "Render Flow" }
-    - { from: "sim", to: "wa", label: "Scoped Inquiry" }
+    - { from: "public", to: "auth", label: "Login / Signup" }
+    - { from: "auth", to: "mw", label: "Check Active & Role" }
+    - { from: "mw", to: "ops", label: "admin / staff" }
+    - { from: "mw", to: "client", label: "user (OTP Verified)" }
   mermaid: |
-    flowchart LR
-      U[Prospective Client] --> R[Laravel Blade SSR]
-      D[(Service & Team Data)] --> R
-      R --> S[Interactive Consultation Simulator]
-      S --> WA[WhatsApp / Project Intake]
+    flowchart TD
+      Visitor["Guest Visitor\n/, /portfolio, /blog, /layanan/*, /kontak"] -->|"Open Portal / Login"| Login["Login & Register\n/login, /register, /verify-otp"]
+      Login -->|"Role: Admin"| AdminMW["AdminMiddleware\n(role === 'admin')"] --> AdminPanel["Administrator Panel\n/admin/*"]
+      Login -->|"Role: Staff"| StaffMW["StaffMiddleware\n(role in ['admin', 'staff'])"] --> StaffPanel["Operational Staff Panel\n/staff/*"]
+      Login -->|"Role: Client (OTP Verified)"| UserMW["Auth Middleware\n(email_verified_at != null)"] --> UserPanel["Client Portal\n/panel/*"]
+      AdminPanel -.->|"Staff Monitoring\n(hasAdminAccess = true)"| StaffPanel
 gallery:
-  - src: "/images/projects/portfolio-techop-home.png"
-    alt: "techop.id primary landing page showcase"
-    caption: "Agency landing page with structured service matrix and clean pill navigation."
+  - src: "/images/work/techop-id/banner.jpg"
+    alt: "techop.id enterprise Laravel web platform banner featuring Public Home, Admin Panel, and Client Portal"
+    caption: "techop.id Banner — integrated Laravel software-house platform uniting public site, Admin CMS, Staff POS, and Client Portal."
     width: 1280
-    height: 800
-  - src: "/images/projects/portfolio-techop-team.png"
-    alt: "techop.id leadership and engineering team showcase"
-    caption: "Cross-disciplinary team presentation establishing technical credibility."
-    width: 1280
-    height: 800
-  - src: "/images/projects/portfolio-techop-konsultasi.png"
-    alt: "techop.id interactive project consultation interface"
-    caption: "Guided Q&A simulator explaining warranties and MoU source code ownership."
-    width: 1280
-    height: 800
+    height: 720
+  - src: "/images/work/techop-id/01-home-hero.png"
+    alt: "techop.id public homepage hero with frosted-glass navbar and interactive Enterprise Showcase"
+    caption: "Public 1 — Homepage Hero (/): frosted-glass navbar, headline metrics (100+ projects / 99% satisfaction / 24/7 SLA), and interactive project preview."
+    width: 1440
+    height: 900
+  - src: "/images/work/techop-id/02-home-layanan-tentang.png"
+    alt: "Three-column dynamic service catalog section on the techop.id landing page"
+    caption: "Public 2 — Services & Capabilities (/#layanan): dynamic 3-column catalog covering Web, Mobile, UI/UX, Game Dev, Journal Upload, & Apps Script."
+    width: 1440
+    height: 900
+  - src: "/images/work/techop-id/04-home-footer-indonesia.png"
+    alt: "techop.id consultation call-to-action banner and corporate footer with digital Indonesia vector map"
+    caption: "Public 3 — Consultation CTA & Indonesia Map Footer (/#footer): free consultation banner paired with a digital Indonesian vector-map footer."
+    width: 1440
+    height: 900
+  - src: "/images/work/techop-id/05-portfolio.png"
+    alt: "Public portfolio catalog page with category filtering and pagination"
+    caption: "Public 4 — Portfolio Catalog (/portfolio): paginated case study showcase with live category filters (Website, Mobile, UI/UX, Games)."
+    width: 1440
+    height: 900
+  - src: "/images/work/techop-id/admin-01-dashboard.png"
+    alt: "Administrator Dashboard displaying 8 KPI stat cards and 7-day order trend chart"
+    caption: "Admin 1 — Administrator Dashboard (/admin): 8 core KPI cards (Orders, Pending, Inbox, Services, Portfolios, Blogs, Team, Users) & 7-day chart."
+    width: 1440
+    height: 900
+  - src: "/images/work/techop-id/admin-08-orders.png"
+    alt: "Order and deliverable management view inside the Administrator Panel"
+    caption: "Admin 2 — Orders & Deliverables (/admin/orders): manage build status, payment state, progress percentage, developer notes, & project file uploads."
+    width: 1440
+    height: 900
+  - src: "/images/work/techop-id/admin-11-chat.png"
+    alt: "Live two-way Chat Users interface between administrators and registered clients"
+    caption: "Admin 3 — Live Client Chat (/admin/chat): real-time support messaging across clients with unread indicators."
+    width: 1440
+    height: 900
+  - src: "/images/work/techop-id/admin-13-promo.png"
+    alt: "Promo and Floating Alert Widget configuration panel for public pages"
+    caption: "Admin 4 — Promo & Floating Widget (/admin/promo): customize public banner theme, badge copy, WhatsApp CTA, and active visibility."
+    width: 1440
+    height: 900
+  - src: "/images/work/techop-id/staff-01-dashboard.png"
+    alt: "Operational Staff POS Dashboard with monthly revenue KPIs and recent cashier transactions"
+    caption: "Staff 1 — Operational & POS Dashboard (/staff): monthly revenue, settled turnover, pending orders, and 7-day cashier transaction chart."
+    width: 1440
+    height: 900
+  - src: "/images/work/techop-id/staff-05-reports.png"
+    alt: "Staff financial reports view with year-month filters and PDF, Excel, Word export buttons"
+    caption: "Staff 2 — Financial Reports & Exports (/staff/laporan): filter paid vs receivable totals by period and export to PDF, Excel, or Word."
+    width: 1440
+    height: 900
+  - src: "/images/work/techop-id/user-01-dashboard.png"
+    alt: "Client Portal Dashboard featuring the 5-stage Live Tracking Project milestone widget"
+    caption: "Client 1 — Client Dashboard (/panel): personal order stats and 5-stage Live Tracking widget (Start → Design → Development → Testing → Launch)."
+    width: 1440
+    height: 900
+  - src: "/images/work/techop-id/user-06-invoices.png"
+    alt: "Client Invoices and Payments screen with PDF download action"
+    caption: "Client 2 — Invoices & Payments (/panel/invoices): itemized billing ledger with detail inspection and downloadable PDF invoices."
+    width: 1440
+    height: 900
+  - src: "/images/work/techop-id/user-09-forum.png"
+    alt: "Client Portal Community Forum featuring automatic PRO badge for settled customers"
+    caption: "Client 3 — Community Forum (/panel/forum): threaded discussions with engineers, marked solutions, and automatic PRO badges for paid clients."
+    width: 1440
+    height: 900
 featured: false
 order: 5
 ---
 
 ## Context
 
-Prospective SME and corporate clients often hesitate to contact agencies whose websites obscure the engineers behind the work, post-launch warranty policies, and how service tracks are structured in-house.
+**techop.id** evolved from a static agency showcase into a complete **Laravel** software-house platform handling the full project lifecycle: client acquisition on the public site, content and order management in the **Administrator Panel (`/admin`)**, POS checkout and financial reporting in the **Operational Staff Panel (`/staff`)**, and live project tracking, PDF invoices, deliverable downloads, admin chat, and community discussions inside the **Client Portal (`/panel`)**.
 
 ## Problem
 
-1. **Fast mobile delivery with refined aesthetics**: Heavy client-side agency templates frequently stall over Indonesian mobile networks.
-2. **Pre-sales clarity**: Repeated questions around source code ownership, MoUs, and support windows needed clear answers upfront.
-3. **Structured team visibility**: Visitors want transparency into leadership and technical specialization before booking a call.
+1. **Strict Separation Across Three Distinct Roles** — Clients must only view and manage their own orders and invoices, Operational Staff need cashier/POS and financial reporting access without touching site CMS settings or user roles, while Administrators require full oversight including Staff monitoring.
+2. **Registration Security & Brute-Force Protection** — Public client sign-up is exposed to disposable email spam and credential stuffing, requiring email OTP verification, login rate throttling, and `is_active` enforcement.
+3. **Post-Sale Project Transparency** — Agency clients frequently ask for milestone updates, billing invoices, and final project files manually over chat without a unified self-service workspace.
 
 ## Approach & Technical Trade-Offs
 
-- **Laravel Blade SSR + Tailwind CSS over Heavy SPA**: Server rendering yields fast initial document paint and predictable SEO indexing across service landing pages without client routing overhead.
-- **Interactive Consultation Simulator**: Surfaces contractual clarity (30-day warranty, full source ownership) in a familiar Q&A flow before escalating to WhatsApp.
+- **Dual-UI Layer (Tailwind CSS Public + AdminLTE 4 / Bootstrap 5 Operational Panels)**: Separates SEO-focused Blade SSR public pages (Enterprise Showcase, dynamic services, portfolio, blog, FAQ, and Indonesia vector-map footer) from data-dense operational workspaces across `/admin`, `/staff`, and `/panel` built with AdminLTE 4 + Bootstrap 5. *Trade-off*: maintains two styling systems, while giving visitors and internal operators tailored ergonomics.
+- **Layered RBAC Middleware + Client Email OTP (`AuthController.php`)**:
+  - `AdminMiddleware` (`role === 'admin'`) unlocks `/admin/*` as well as `/staff/*` (via `hasAdminAccess() = true` for Staff Monitoring) with OTP bypass.
+  - `StaffMiddleware` (`role in ['admin', 'staff']`) governs `/staff/*` POS and reporting while rejecting `/admin/*` routes with HTTP `403`.
+  - The Client Portal (`/panel/*`) enforces `auth` plus `email_verified_at != null` (unverified users are re-issued an OTP and routed to `/verify-otp`), backed by login throttling and `NotDisposableEmail` validation.
+- **Staff POS Checkout & 3-Format Financial Exports**: Staff create and settle POS service orders, inspect a read-only client directory, and export financial summaries to **PDF, Excel, and Word** (`/staff/laporan/export/{format}`).
+- **Client Portal with 5-Stage Live Tracking & PRO Forum**: Exposes real-time milestones (`Start → Design → Development → Testing → Launch`) with developer notes, one-click PDF invoice and deliverable downloads, live admin chat with polling, and a **Community Forum** that awards a **PRO** badge (`isPremiumMember()`) to clients with settled payments.
 
 ## Architecture
 
-Modular Laravel routes pull curated service catalogs and team data, composing semantic Blade layouts enhanced progressively with zero-framework JavaScript interactions.
+### Role-Based Access Control (RBAC) Matrix
+
+| Module / Feature | Public Guest | Client (`/panel`) | Staff (`/staff`) | Admin (`/admin`) |
+| :--- | :---: | :---: | :---: | :---: |
+| Home, Services, Portfolio, Blog, Team, Contact | View | View | View | View |
+| Registration & Email OTP Verification | Yes | — | — | — |
+| Dashboard & Live Project Tracking | — | Own Orders | POS & Operations | 8-KPI Overview |
+| Service Orders, POS & PDF Invoices | — | Create & Download PDF | Manage POS & Orders | Full CRUD |
+| Project Deliverable File Uploads / Downloads | — | Download Own | — | Upload & Delete |
+| Client Directory & User Accounts | — | Own Profile | *Read-Only* | Full Management |
+| Financial Reports (PDF / Excel / Word) | — | — | View & Export | Staff Monitoring |
+| Reviews, Admin Chat, & Community Forum | View Reviews | Rate, Chat & PRO Forum | — | Moderate & Reply |
+| CMS Content, Promo Widget & Site Settings | — | — | — | Full Control |
+
+### 40 Documented Screens Across 4 Modules
+
+- **Public Website (`10 Screens`)**: Hero + Enterprise Showcase, Services Section, Portfolio & Workflow, Consultation CTA + Indonesia Vector-Map Footer, Portfolio Catalog, Service Detail, Blog, Contact Form, Login, and Client Registration + OTP.
+- **Administrator Panel (`15 Screens`)**: 8-KPI Dashboard + 7-day trend chart, Services, Portfolios, Blog Posts, Team Profiles, Pricing Packages, Order Timelines, Orders & Deliverables, Client Reviews, Contact Inbox, Chat Users, Community Forum, Promo & Floating Alert Widget, User Management, and Website Settings.
+- **Operational Staff Panel (`5 Screens`)**: Operational & POS Dashboard, Order / POS List, Create POS Order, Read-Only Client Directory, and Financial Reports with 3-Format Export.
+- **Client Portal (`/panel`, `10 Screens`)**: Client Dashboard + 5-Stage Live Tracking, Browse Services, Packages & Pricing, My Orders, Create Order, Invoices & PDF Download, My Reviews, Admin Chat, PRO Community Forum, and My Profile.
 
 ## Outcomes
 
-- Delivered cohesive four-track service showcase, transparent team directory, and guided consultation simulator.
-- Long-term lead conversion analytics remain withheld for verification.
+- **40 Documented Screens with Clean Role Isolation:** All 10 public pages and 30 role-scoped operational views (`/admin`, `/staff`, `/panel`) verified end-to-end across permission boundaries.
+- **Self-Service Transparency from Intake to Handover:** Clients track every milestone from *Start* to *Launch*, download official PDF invoices, and retrieve project deliverables directly without manual chat back-and-forth.
+- **Focused Operational Separation:** Keeps strategic CMS configuration confined to `/admin` while giving staff fast daily POS transaction entry and 3-format (`PDF`, `Excel`, `Word`) accounting exports in `/staff`.
 
 ## Lessons Learned
 
-Stating ownership terms and engineering workflow clearly on the landing experience elevates the quality of incoming project briefs.
-
-## Gallery
-
-Production interface captures displayed above.
-
+1. **Enforce RBAC in Both Middleware and Data Scope:** Hiding sidebar links is never enough—paired HTTP `403` middleware checks (`AdminMiddleware`, `StaffMiddleware`), read-only Staff client views, and owner-scoped queries prevent privilege leakage.
+2. **Self-Service Portals Cut Post-Sale Support Friction:** Consolidating 5-stage milestone progress, invoice PDFs, deliverable files, live chat, and a PRO community forum in `/panel` strengthens client trust well after kickoff.

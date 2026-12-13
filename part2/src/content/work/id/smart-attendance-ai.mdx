@@ -2,83 +2,160 @@
 title: "Smart Attendance AI"
 slug: "smart-attendance-ai"
 locale: "id"
-summary: "Aplikasi presensi Android & Computer Vision menggunakan YOLO11, pengenalan wajah, dan liveness detection anti-spoofing."
-category: ["android", "ai"]
-role: "Mobile & AI Integration Engineer"
-year: 2025
-duration: "TODO_METRIC"
-client: "Riset & Implementasi Internal"
-stack: ["Kotlin", "CameraX", "YOLO11", "Face Recognition", "Liveness Detection", "REST API"]
-cover: "/images/work/smart-attendance-ai.png"
-coverAlt: "Cetak biru sistem Smart Attendance AI berbasis YOLO11 dan liveness detection"
-draft: true
+summary: "Ekosistem presensi biometrik Android (Kotlin, MobileFaceNet 128-d, YOLO11, Liveness, Room DB) terintegrasi Web Admin & REST API Laravel 11 + DomPDF."
+category: ["android", "web", "ai", "uiux"]
+role: "Android AI & Full-Stack Laravel Engineer"
+year: 2026
+duration: "2025–2026 · Android Client, Pipeline AI & Web Admin Laravel 11"
+client: "Sistem Presensi Akademik Terintegrasi (Android + Web)"
+stack: ["Kotlin", "CameraX", "YOLO11 TFLite", "MobileFaceNet 128-d", "Google ML Kit", "Room DB", "Laravel 11", "MySQL", "Sanctum", "Tailwind CSS v4", "DomPDF"]
+cover: "/images/work/smart-attendance-ai/banner.jpg"
+coverAlt: "Banner Smart Attendance AI menampilkan Dashboard Web Laravel 11 dan aplikasi Android presensi wajah real-time MobileFaceNet 128-d"
+draft: false
 metrics:
-  - label: "Waktu Verifikasi Wajah"
-    value: "TODO_METRIC"
-    note: "Pengujian lintas tipe perangkat masih berlangsung"
-  - label: "Tingkat Tolak Spoofing"
-    value: "TODO_METRIC"
-    note: "Menunggu dataset uji pencahayaan beragam"
+  - label: "Dimensi Embedding"
+    value: "128-d"
+    note: "MobileFaceNet + L2 Normalization & Cosine Similarity"
+  - label: "Threshold Presensi"
+    value: "0.55"
+    note: "Cosine >= 0.55 absensi · >= 0.50 anti-duplikasi wajah"
+  - label: "Auto-Generate Sesi"
+    value: "16 Sesi"
+    note: "Pertemuan ke-1 s/d ke-16 otomatis per jadwal mata kuliah"
+  - label: "Cakupan Layar"
+    value: "15 Layar"
+    note: "7 layar Android Material 3 + 8 layar Web Admin Laravel 11"
+  - label: "Skema Database"
+    value: "5 Tabel"
+    note: "MySQL: students, subjects, schedules, meetings, attendances"
+  - label: "Kontrak REST API"
+    value: "4 Endpoint"
+    note: "Laravel 11 Sanctum Bearer Auth + bulk sync & DomPDF"
 links: {}
 architecture:
-  title: "Pipeline Verifikasi Presensi: CameraX -> Liveness -> Embedding Match"
-  caption: "Deteksi ROI wajah dipercepat dengan YOLO11 sebelum validasi keaslian wajah dan pencocokan identitas."
+  title: "Arsitektur Biometrik Android On-Device ↔ Web Admin & API Laravel 11"
+  caption: "Pipeline YOLO11 + ML Kit + MobileFaceNet 128-d berjalan offline-first dengan Room DB di Android, lalu tersinkronisasi ke backend Laravel 11 + MySQL via Sanctum Bearer Auth."
   nodes:
-    - { id: "cam", label: "Android CameraX", sub: "Frame Stream YUV/Bitmap", group: "input" }
-    - { id: "yolo", label: "YOLO11 Detector", sub: "Lokalisasi Wajah Cepat", group: "core" }
-    - { id: "live", label: "Liveness Check", sub: "Validasi Kedipan & Pose", group: "core" }
-    - { id: "embed", label: "Face Matcher", sub: "Cosine Distance Scoring", group: "storage" }
-    - { id: "log", label: "API Presensi", sub: "Catat Kehadiran & Timestamp", group: "output" }
+    - { id: "cam", label: "CameraX + YOLO11", sub: "Deteksi Person Real-Time", group: "input" }
+    - { id: "live", label: "ML Kit + Liveness", sub: "Crop Wajah & Kedipan Mata", group: "core" }
+    - { id: "embed", label: "MobileFaceNet 128-d", sub: "L2 Norm + Cosine 0.55", group: "core" }
+    - { id: "room", label: "Room DB Offline", sub: "Cache Mahasiswa & Presensi", group: "storage" }
+    - { id: "laravel", label: "Laravel 11 & MySQL", sub: "Sanctum Sync, 16 Sesi, PDF", group: "output" }
   edges:
-    - { from: "cam", to: "yolo", label: "Frame" }
-    - { from: "yolo", to: "live", label: "ROI Crop" }
-    - { from: "live", to: "embed", label: "Pass" }
-    - { from: "embed", to: "log", label: "Verified ID" }
+    - { from: "cam", to: "live", label: "Face ROI" }
+    - { from: "live", to: "embed", label: "Pass Blink" }
+    - { from: "embed", to: "room", label: "128-d Log" }
+    - { from: "room", to: "laravel", label: "Bulk Sync" }
   mermaid: |
     flowchart LR
-      A[CameraX Frame] --> B[YOLO11 Face ROI]
-      B --> C[Liveness Challenge]
-      C -->|Asli| D[Face Embedding Match]
-      D --> E[Attendance Log API]
+      A["CameraX + YOLO11 TFLite (Deteksi Person)"] --> B["ML Kit Face Detection + Blink Liveness"]
+      B -->|"Lolos Liveness"| C["MobileFaceNet 128-d Float Vector + Cosine Similarity (0.55)"]
+      C --> D["Room Database (Offline-First) & Anti-Duplikasi Sesi"]
+      D <-->|"REST API v1 (Laravel Sanctum)"| E["Laravel 11 + MySQL (16 Pertemuan, AI Logs & Export DomPDF)"]
 gallery:
-  - src: "/images/work/smart-attendance-ai.png"
-    alt: "Diagram visual arsitektur Smart Attendance AI"
-    caption: "Arsitektur pemrosesan kamera ke validasi liveness dan pencatatan presensi."
+  - src: "/images/work/smart-attendance-ai/banner.jpg"
+    alt: "Banner ekosistem Smart Attendance AI dengan dashboard Web Admin Laravel 11 dan aplikasi Android"
+    caption: "Banner Smart Attendance AI — ekosistem terintegrasi Android biometrik on-device dengan panel Web Admin & REST API Laravel 11."
     width: 1280
-    height: 800
+    height: 720
+  - src: "/images/work/smart-attendance-ai/android-showcase-1.png"
+    alt: "Empat layar utama Android Smart Attendance AI: Dashboard, Absensi Wajah Live 82 persen, Registrasi NIM, dan Liveness Oval"
+    caption: "Mobile Client (Bagian 1 — 4 Layar): Dashboard Nordic Institutional, Absensi Wajah Live FaceNet 128-d (skor 82%), Registrasi NIM 2 langkah, dan Optical Oval Liveness."
+    width: 1280
+    height: 720
+  - src: "/images/work/smart-attendance-ai/android-showcase-2.png"
+    alt: "Tiga layar Android Smart Attendance AI: Direktori Mahasiswa, Absensi Mengajar JP, dan Profil Sinkronisasi Sanctum API"
+    caption: "Mobile Client (Bagian 2 — 3 Layar): Direktori Mahasiswa dengan status vektor biometrik, Absensi Mengajar + kalkulasi otomatis JP, dan Profil Sinkronisasi API Sanctum."
+    width: 1280
+    height: 720
+  - src: "/images/work/smart-attendance-ai/web_login.png"
+    alt: "Halaman Sign In Administrator panel Web Admin Laravel 11 Smart Attendance AI"
+    caption: "Web Admin 1 — Sign In Administrator: autentikasi admin terproteksi untuk akses panel monitoring."
+    width: 1920
+    height: 991
+  - src: "/images/work/smart-attendance-ai/web_dashboard.png"
+    alt: "Dashboard Overview Web Admin menampilkan status pipeline Computer Vision dan aktivitas presensi terbaru"
+    caption: "Web Admin 2 — Dashboard Overview & Status Pipeline AI: monitoring aktivitas presensi Android real-time beserta skor YOLO & Similarity."
+    width: 1920
+    height: 991
+  - src: "/images/work/smart-attendance-ai/web_students.png"
+    alt: "Halaman manajemen data mahasiswa dan status kesiapan vektor embedding 128-d di Web Admin"
+    caption: "Web Admin 3 — Manajemen Data Mahasiswa & Vektor 128-d: daftar mahasiswa terdaftar dengan status kesiapan vektor embedding AI."
+    width: 1920
+    height: 991
+  - src: "/images/work/smart-attendance-ai/web_subjects.png"
+    alt: "Halaman manajemen mata kuliah kode MK, nama mata kuliah, dan dosen pengampu"
+    caption: "Web Admin 4 — Manajemen Mata Kuliah: CRUD kode mata kuliah, nama mata kuliah, dan dosen pengampu."
+    width: 1920
+    height: 991
+  - src: "/images/work/smart-attendance-ai/web_schedules.png"
+    alt: "Halaman jadwal perkuliahan mingguan dengan fitur auto-generate 16 pertemuan"
+    caption: "Web Admin 5 — Jadwal Perkuliahan: penjadwalan mingguan yang otomatis menghasilkan 16 sesi pertemuan."
+    width: 1920
+    height: 991
+  - src: "/images/work/smart-attendance-ai/web_meetings.png"
+    alt: "Halaman daftar pertemuan ke-1 sampai ke-16 dan status sesi di Web Admin"
+    caption: "Web Admin 6 — Daftar Pertemuan & Status Sesi: pemantauan sesi pertemuan ke-1 s/d ke-16 per mata kuliah."
+    width: 1920
+    height: 991
+  - src: "/images/work/smart-attendance-ai/web_meeting_detail.png"
+    alt: "Halaman detail presensi pertemuan beserta skor confidence YOLO dan similarity wajah"
+    caption: "Web Admin 7 — Detail Presensi & Kontrol Status Pertemuan: daftar hadir lengkap dengan skor Confidence YOLO & Similarity."
+    width: 1920
+    height: 991
+  - src: "/images/work/smart-attendance-ai/web_reports.png"
+    alt: "Halaman rekapitulasi laporan presensi dengan filter mata kuliah, tanggal, dan tombol export DomPDF"
+    caption: "Web Admin 8 — Rekapitulasi Laporan & Export PDF: filter berdasarkan mata kuliah & rentang tanggal + cetak resmi DomPDF."
+    width: 1920
+    height: 991
 featured: true
 order: 2
 ---
 
 ## Konteks
 
-Sistem presensi berbasis PIN atau foto statis mudah dimanipulasi (*buddy punching*) menggunakan foto dari layar ponsel maupun cetakan kertas. **Smart Attendance AI** dirancang untuk menggabungkan kepraktisan kamera Android dengan verifikasi biometrik berlapis.
+**Smart Attendance AI** adalah ekosistem presensi akademik *end-to-end* yang menggabungkan **aplikasi mobile Android** (`face_recognition_android`) berbasis Computer Vision (*on-device* AI) dengan **panel Web Admin & REST API Laravel 11** (`admin_face_recognation`).
+
+Di sisi perangkat, aplikasi Android menjalankan deteksi objek/wajah, verifikasi *liveness* (anti-spoofing), ekstraksi *embedding* **MobileFaceNet 128-d**, dan pencocokan **Cosine Similarity** secara *real-time* dalam arsitektur *offline-first* (Room DB). Hasil presensi dan log skor inferensi AI kemudian disinkronkan ke server **Laravel 11 + MySQL** untuk dikelola per jadwal 16 pertemuan serta dicetak dalam format laporan resmi PDF.
 
 ## Masalah
 
-1. **Pencahayaan tidak seragam** di pintu masuk kantor atau ruang kelas sering menurunkan akurasi *face recognizer* standar.
-2. **Serangan spoofing sederhana** menggunakan foto atau rekaman video harus disaring sebelum permintaan presensi dicatat sebagai kehadiran sah.
-3. **Beban memori pada perangkat Android menengah** mengharuskan pemrosesan frame tetap responsif tanpa membuat UI kamera patah-patah.
+1. **Manipulasi Presensi (*Spoofing* Foto Statis) & Duplikasi Check-In** — Sistem absensi biasa mudah diakali memakai foto layar ponsel atau cetakan kertas, serta rawan pencatatan ganda dalam satu pertemuan.
+2. **Keandalan Saat Koneksi Ruangan Kelas Tidak Stabil** — Pencocokan wajah di server sering macet atau lambat bila sinyal Wi-Fi/seluler ruang kelas melemah, sehingga identifikasi dan cache data wajib tetap jalan secara lokal (*offline-first*).
+3. **Audit Skor AI & Rekapitulasi Akademik 16 Pertemuan** — Pihak akademik membutuhkan panel terpusat untuk memastikan vektor biometrik 128-d tiap mahasiswa siap, meninjau skor *confidence* YOLO maupun *similarity* wajah di tiap pertemuan, serta mencetak laporan tanpa rekap manual.
 
 ## Pendekatan & Keputusan Teknis (Trade-Off)
 
-- **YOLO11 untuk ROI Wajah + Liveness Terpisah**: Alih-alih mengirim seluruh frame beresolusi penuh ke model berat, YOLO11 mengekstrak *bounding box* wajah lebih dulu sehingga area input untuk *liveness* dan *embedding* lebih bersih. *Trade-off*: menambah satu tahap prapemrosesan, tetapi mengurangi false positive dari latar belakang ramai.
-- **Pipeline Liveness Berbasis Tantangan Gerak Singkat**: Memvalidasi respons alami pengguna alih-alih hanya mengandalkan sensor kedalaman perangkat keras (yang tidak tersedia di semua ponsel Android). *Trade-off*: waktu checkin sedikit lebih panjang dibanding sekali jepret, demi keamanan yang jauh lebih dapat dipertanggungjawabkan.
+- **On-Device Pipeline (YOLO11 + ML Kit + MobileFaceNet 128-d) + L2 Normalization**: Kamera Android CameraX menyuplai frame untuk deteksi (`yolo11n.tflite` & Google ML Kit Face Detection), lalu mengekstrak vektor float 128 dimensi lewat `facenet.tflite` dengan normalisasi L2. *Trade-off*: seluruh bobot model (~TFLite assets) dibundel di aplikasi, tetapi pencocokan identitas berjalan lokal secara instan tanpa menunggu respons server.
+- **Dual Cosine Similarity Threshold (`0.55` & `0.50`) + Blink Liveness**: Menerapkan threshold **0.55** saat absensi agar kecocokan ketat, threshold **0.50** saat registrasi untuk mencegah duplikasi wajah antar-mahasiswa, serta verifikasi kedipan mata di dalam *optical oval reticle* agar foto statis ditolak sebelum embedding 128-d disimpan.
+- **Arsitektur Offline-First Room DB + Sanctum Bulk Sync**: Mahasiswa, vektor 128-d, presensi hadir, dan absensi mengajar tersimpan aman di Room SQLite Android, lalu disinkronkan massal via Laravel Sanctum (`/api/v1/attendance/sync`) dengan `updateOrCreate` dan *unique constraint* `(student_id, meeting_id)` agar mahasiswa tercatat maksimal 1 kali per pertemuan.
+- **Panel Web Admin Laravel 11 + Auto-Generate 16 Pertemuan & DomPDF**: Jadwal perkuliahan otomatis membentuk sesi ke-1 hingga ke-16 (status `scheduled`, `berlangsung`, `selesai`), mendukung pencatatan **Absensi Mengajar** (status + konversi otomatis **Jam Pelajaran / JP** 35–60 menit + catatan materi), serta ekspor laporan PDF via **DomPDF**.
+- **Nordic Institutional UI (Material Design 3 & Tailwind CSS v4)**: Antarmuka Android mengusung Light & Dark Mode dengan *edge-to-edge layout* dan overlay pemindai biometrik, selaras dengan Web Admin Laravel Blade + Alpine.js + Tailwind CSS v4.
 
 ## Arsitektur
 
-CameraX di Kotlin menangkap stream pratinjau, meneruskan frame terpilih ke detektor wajah YOLO11, menjalankan validasi *liveness*, lalu mencocokkan vektor wajah sebelum mencatat kehadiran ke server.
+### Stack Teknologi Lintas Lapisan
+
+| Layer | Teknologi Aktual |
+| :--- | :--- |
+| **Mobile App** | Kotlin, Android SDK (Min API 24 / Target API 35), MVVM, ViewBinding, Material Design 3 |
+| **Computer Vision & AI** | CameraX API, Google ML Kit Face Detection, TensorFlow Lite (`facenet.tflite` 128-d & `yolo11n.tflite`) |
+| **Mobile Storage & Network** | Room Database, Coroutines & Flow, Retrofit 2, Gson, OkHttp Logging Interceptor |
+| **Web Backend & UI** | Laravel 11 (PHP 8.2+), Blade, Alpine.js, Tailwind CSS v4, Vite |
+| **Database & Export** | MySQL (`smart_attendance_ai`), Laravel Sanctum Bearer Auth, DomPDF |
+
+### Skema Database MySQL (`smart_attendance_ai`) & Kontrak REST API v1
+
+- **5 Tabel Inti**: `students` (NIM unik + `embedding` `longText` array float 128-d), `subjects` (`kode_mk` unik, `nama_mk`, `dosen`), `schedules` (hari Senin–Minggu, jam, ruangan), `meetings` (`pertemuan_ke` 1–16, constraint unik `(schedule_id, pertemuan_ke)`), dan `attendances` (`status`, `confidence` YOLO, `similarity` Cosine, `photo`, constraint unik `(student_id, meeting_id)`).
+- **4 Endpoint REST API Terproteksi Sanctum**: `POST /api/v1/login` (public → Sanctum Bearer token), `GET /api/v1/students` (mengambil daftar mahasiswa + vektor 128-d), `GET /api/v1/meetings/today` (daftar sesi pertemuan aktif hari ini), dan `POST /api/v1/attendance/sync` (*bulk sync* presensi & absensi mengajar dari Android).
 
 ## Hasil
 
-- Alur otentikasi wajah terstruktur berhasil mengintegrasikan tahap deteksi, validasi liveness, dan pencatatan presensi otomatis.
-- Metrik benchmark numerik masih ditandai `DRAFT` hingga uji beban selesai pada perangkat target kelas menengah.
+- **15 Layar Aplikasi Terdokumentasi End-to-End:** **7 layar Android** (Dashboard Utama, Absensi Wajah Live dengan skor 82%, Registrasi 2 langkah NIM, Pemindaian & Liveness Oval, Direktori Mahasiswa, Absensi Mengajar dengan kalkulasi JP otomatis, serta Profil & Sync API) terhubung penuh dengan **8 layar Web Admin Laravel 11** (Login, Dashboard Pipeline AI, Mahasiswa + Status Vektor 128-d, Mata Kuliah, Jadwal Auto-Generate 16 Pertemuan, Daftar Pertemuan, Detail Presensi berskor YOLO/Similarity, dan Rekap Laporan + Export DomPDF).
+- **Sinkronisasi Presensi & Log Inferensi Real-Time:** Skor `YOLO Confidence` dan `Cosine Similarity` dari perangkat Android tampil tercatat per mahasiswa pada halaman **Dashboard** dan **Detail Presensi Pertemuan** di Web Admin, lengkap dengan pencegahan duplikasi absen per sesi.
+- **Fleksibel untuk Emulator & Perangkat Fisik:** Terkonfigurasi untuk Android Emulator (`http://10.0.2.2:8000/api/`) maupun perangkat Android fisik melalui jaringan Wi-Fi LAN (`http://<IP-LAN>:8000/api/`), disertai koleksi **`smart_attendance_ai.postman_collection.json`** untuk verifikasi kontrak API.
 
 ## Pelajaran
 
-Kualitas UX pada aplikasi biometrik sangat ditentukan oleh panduan antarmuka kamera (indikator jarak, kecerahan, dan umpan balik status yang jelas), bukan sekadar skor model di lingkungan laboratorium.
-
-## Galeri
-
-Cetak biru arsitektur terlampir di atas; tangkapan layar aplikasi produksi akan ditambahkan setelah uji coba tertutup selesai.
-
+1. **Sinkronisasi Format Embedding & Threshold Sejak Awal:** Menetapkan normalisasi L2 dan dua ambang terpisah (`0.55` verifikasi absensi vs `0.50` deteksi duplikasi saat registrasi) mencegah salah-cocok antar pengguna maupun pendaftaran wajah ganda di SQLite & MySQL.
+2. **Offline-First & Idempoten di API Sinkronisasi:** Memisahkan proses *inference* berat ke perangkat Android dan memakai `updateOrCreate` plus *unique key* di server MySQL menjaga integritas data meskipun jaringan ruangan putus-nyambung atau perangkat mengirim ulang *bulk sync*.

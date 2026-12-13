@@ -77,7 +77,9 @@ const jsonLd = buildWorkJsonLd({
                         height={img.height}
                         loading="lazy"
                         decoding="async"
-                        class="aspect-[16/9] h-auto w-full object-cover transition-transform duration-300 ease-[var(--ease-studio)] group-hover:scale-[1.03]"
+                        class={`aspect-[16/9] h-auto w-full object-contain transition-transform duration-300 ease-[var(--ease-studio)] group-hover:scale-[1.02] ${
+                          img.height > img.width ? "p-2" : ""
+                        }`}
                       />
                     </button>
                     <span aria-hidden="true" class="pointer-events-none absolute right-2.5 top-2.5 rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--bg)]/85 px-2 py-0.5 font-mono text-[10px] text-[var(--text)] backdrop-blur-sm">

@@ -1,0 +1,151 @@
+---
+title: "Cerita Rakyat Nusantara (SIMANTARA)"
+slug: "cerita-rakyat-nusantara"
+locale: "id"
+summary: "Aplikasi Flutter multi-platform pembelajaran menyimak cerita rakyat (16 cerita, 4 daerah, ~300 soal) dengan audio S3, kuis bertahap, & CMS guru."
+category: ["android", "web", "uiux"]
+role: "Flutter Developer & Mobile Architect"
+year: 2026
+duration: "2025–2026 · Kolaborasi Riset FKIP Universitas Kuningan"
+client: "Tim Riset Pendidikan Bahasa Indonesia · FKIP Universitas Kuningan"
+stack: ["Flutter", "Dart 3.8", "Firebase Auth", "Cloud Firestore", "NevaObjects S3 (MinIO)", "audioplayers", "Provider", "Material 3"]
+cover: "/images/work/cerita-rakyat/banner.jpg"
+coverAlt: "Banner aplikasi Flutter Cerita Rakyat Nusantara (SIMANTARA) menampilkan layar Beranda, Pilih Daerah, dan Audio Player"
+draft: false
+metrics:
+  - label: "Cerita Rakyat"
+    value: "16 Cerita"
+    note: "4 daerah: Kuningan, Yogyakarta, Medan, Bangka"
+  - label: "Bank Soal Bawaan"
+    value: "~300 Soal"
+    note: "~20 soal/cerita: PG, Benar/Salah, & Uraian/Essay"
+  - label: "Tingkat Peran RBAC"
+    value: "3 Role"
+    note: "Siswa, Admin Daerah terisolasi, & Super Admin"
+  - label: "Cakupan Layar UI"
+    value: "49 Layar"
+    note: "10 Onboarding/Auth, 23 Siswa & Dark Mode, 16 Admin"
+  - label: "Target Kurikulum"
+    value: "Fase C SD"
+    note: "Kurikulum Merdeka Kelas 5–6 SD — Elemen Menyimak"
+  - label: "Target Platform"
+    value: "6 Platform"
+    note: "Flutter: Android, iOS, Web, Windows, macOS, Linux"
+links: {}
+architecture:
+  title: "Arsitektur Flutter Multi-Platform, Firebase RBAC & NevaObjects S3 (SIMANTARA)"
+  caption: "Client Flutter terhubung ke Firebase Auth + Cloud Firestore real-time untuk RBAC, konten daerah, dan evaluasi kuis, serta NevaObjects S3 (MinIO SDK) untuk penyimpanan audio narasi dan ilustrasi."
+  nodes:
+    - { id: "flutter", label: "Flutter App (6 OS)", sub: "Android/iOS/Web/Desktop UI", group: "input" }
+    - { id: "auth", label: "Firebase Auth & RBAC", sub: "User, Region Admin, Super Admin", group: "core" }
+    - { id: "firestore", label: "Cloud Firestore", sub: "Stories, Regions, Quizzes, Results", group: "core" }
+    - { id: "s3", label: "NevaObjects S3", sub: "MinIO SDK (Audio & Image)", group: "storage" }
+    - { id: "quiz", label: "Audio-Gated Quiz", sub: "PG → B/S → Essay & Koreksi Guru", group: "output" }
+  edges:
+    - { from: "flutter", to: "auth", label: "Session & Role" }
+    - { from: "auth", to: "firestore", label: "Firestore Rules" }
+    - { from: "flutter", to: "s3", label: "Stream / Upload" }
+    - { from: "firestore", to: "quiz", label: "Sync Nilai" }
+  mermaid: |
+    flowchart TD
+      UI["Flutter App (Android / iOS / Web / Desktop)"] --> Theme["ThemeProvider (Provider + SharedPreferences)"]
+      UI --> Local["Local Storage (SharedPreferences: Theme, Favorites, Audio Completion)"]
+      UI --> Auth["Firebase Authentication (Email / Password)"]
+      UI --> DB["Cloud Firestore (Real-time NoSQL + RBAC Rules)"]
+      UI --> S3["NevaObjects S3 Storage (s3.nevaobjects.id via MinIO SDK)"]
+      DB --> AudioGate["Audio Completion Gate -> Quiz (PG -> B/S -> Essay) -> quiz_results"]
+gallery:
+  - src: "/images/work/cerita-rakyat/banner.jpg"
+    alt: "Banner aplikasi Cerita Rakyat Nusantara SIMANTARA dengan layar Beranda, Pilih Daerah, dan Audio Player"
+    caption: "Banner Cerita Rakyat Nusantara (SIMANTARA) — aplikasi Flutter multi-platform untuk pembelajaran menyimak cerita rakyat Kurikulum Merdeka Fase C."
+    width: 1280
+    height: 720
+  - src: "/images/work/cerita-rakyat/showcase-eksplorasi.png"
+    alt: "Empat layar eksplorasi siswa: Beranda Siswa, Pilih 4 Daerah, Daftar Cerita Kuningan, dan Pemutar Audio S3"
+    caption: "Alur Siswa (Screenshot Asli Aplikasi): Beranda Cerita Seru!, layar Pilih Daerah (Kuningan, Yogyakarta, Medan, Bangka), SliverAppBar cerita daerah, dan pemutar audio narasi dari S3."
+    width: 1280
+    height: 720
+  - src: "/images/work/cerita-rakyat/showcase-kuis.png"
+    alt: "Empat layar kuis audio-gated: Informasi Struktur Kuis, Pilihan Ganda, Benar atau Salah, dan Uraian Terkirim"
+    caption: "Alur Kuis Bertahap (Audio-Gated Quiz): pratinjau struktur 20 soal, Pilihan Ganda dengan umpan balik warna instan, Benar/Salah, dan pengiriman Uraian/Essay untuk dikoreksi guru."
+    width: 1280
+    height: 720
+  - src: "/images/work/cerita-rakyat/doc-demo-dosen.jpg"
+    alt: "Wira Sukma Saputra mendemonstrasikan tampilan dan kode aplikasi Flutter Cerita Rakyat Nusantara kepada tim dosen peneliti"
+    caption: "Dokumentasi Lapangan — demonstrasi aplikasi Flutter dan struktur kode di laptop secara langsung bersama tim dosen peneliti."
+    width: 1024
+    height: 768
+  - src: "/images/work/cerita-rakyat/doc-diskusi-tim.jpg"
+    alt: "Sesi diskusi perancangan materi pembelajaran menyimak dan alur aplikasi bersama tim dosen FKIP Universitas Kuningan"
+    caption: "Diskusi Tim Riset — penyelarasan capaian pembelajaran menyimak Fase C, alur soal kuis, dan peran admin daerah bersama tim dosen."
+    width: 1024
+    height: 768
+  - src: "/images/work/cerita-rakyat/doc-review-antarmuka.jpg"
+    alt: "Wira Sukma Saputra memaparkan detail antarmuka mobile dan umpan balik navigasi aplikasi kepada dosen pembimbing riset"
+    caption: "Review Antarmuka & UX — evaluasi tampilan mobile, konsistensi komponen onboarding hingga pemutar audio sebelum rilis uji coba."
+    width: 1024
+    height: 768
+featured: false
+order: 9
+---
+
+## Konteks
+
+**Cerita Rakyat Nusantara (SIMANTARA)** (`ceritarakyatapp` v1.0.0+1) adalah aplikasi pembelajaran menyimak berbasis audio narasi dan kuis interaktif yang dibangun menggunakan Flutter untuk melestarikan kekayaan cerita rakyat Indonesia bagi peserta didik sekolah dasar (**Kurikulum Merdeka — Bahasa Indonesia CP Fase C, Kelas 5–6 SD, Elemen Menyimak**), sekaligus memberi guru dan pengelola sistem manajemen konten (CMS) serta penilaian essay langsung dari dalam aplikasi.
+
+Berdasarkan modul edukasi bawaan di `education_onboarding_screen.dart`, aplikasi memfokuskan tiga tujuan pembelajaran utama: menganalisis unsur-unsur intrinsik cerita rakyat melalui audio, menceritakan kembali urutan kejadian cerita yang didengar, serta mengidentifikasi 5 nilai cerita rakyat (**Moral, Sosial Budaya, Religius, Edukatif, dan Historis**).
+
+### Kredit Tim Pengembang (Tercatat di Aplikasi)
+
+| Peran | Nama |
+| :--- | :--- |
+| **Ketua Tim** | Sun Suntini, M.Pd |
+| **Anggota Tim** | Figiati Indra Dewi, M.Pd; Marlina Eliyanti Simbolon, M.Pd |
+| **Pengisi Suara** | Ijal Rijal, Aan Risnawati, Fajar Setiana |
+| **Pembuat Aplikasi** | Wira Sukma Saputra, S.Kom |
+| **Pembuat Musik Suasana** | Riyan Rizki Dermawan, S.Pd |
+
+## Masalah
+
+1. **Evaluasi Menyimak Membutuhkan Kepastian Siswa Benar-Benar Mendengarkan Audio** — Kuis cerita rakyat mudah dikerjakan secara tebak-menebak tanpa menyimak audio narasi bila akses kuis terbuka langsung sejak awal.
+2. **Kebutuhan Konten Multi-Daerah yang Terisolasi Per Admin Wilayah** — Setiap daerah memiliki kurasi cerita rakyat dan pengelola masing-masing; guru/admin daerah hanya boleh mengelola cerita di wilayahnya tanpa mengubah data daerah lain.
+3. **Keterbatasan Media Storage & Upload Lintas Platform (Web + Mobile)** — Aplikasi harus mengunggah ilustrasi gambar dan berkas audio narasi (`.mp3`, `.wav`, `.aac`, `.m4a`, `.ogg`, `.flac`, `.wma`) baik dari desktop/Web (`Uint8List` bytes) maupun Android/iOS (`File` path).
+4. **Efisiensi Input Bank Soal oleh Guru** — Menyusun ~20 soal per cerita (~300 soal untuk 16 cerita) satu per satu di antarmuka mobile memakan waktu tanpa alat import naskah massal dan penilaian essay terintegrasi.
+
+## Pendekatan & Keputusan Teknis (Trade-Off)
+
+- **Flutter Multi-Platform + Dual-Persona UI (`app_theme.dart`)**: Satu basis kode Dart `^3.8.1` menargetkan Android, iOS, Web, Windows, macOS, dan Linux (portrait-locked di mobile) dengan dua kepribadian antarmuka: **User UI** yang playful untuk siswa (4 tab bottom navigation: `Beranda`, `Favorit`, `Kuis`, `Profile`; palet cerah dengan sudut membulat `20px–28px` + dukungan Light/Dark mode tersinkronisasi) serta **Admin UI** yang rapi dan terstruktur untuk guru (6 tab: `Beranda`, `Kuis`, `Tambah`, `Profile`, `Pengguna`, `Nilai`).
+- **Migrasi Object Storage ke NevaObjects S3 via MinIO SDK**: Menggantikan backend media lama (Appwrite di dokumentasi awal) menjadi S3-compatible object storage (`s3.nevaobjects.id`) menggunakan paket `minio ^3.5.8`. *Trade-off*: membutuhkan mekanisme pemisahan upload berbasis bytes untuk Web dan path fallback untuk Mobile, serta pengamanan kredensial via backend pre-signed URL sebelum distribusi publik.
+- **RBAC 3 Peran Ganda (Aplikasi + `firestore.rules`)**: Memisahkan hak akses `user` (Siswa), `region_admin` (field `region` terkunci di UI & divalidasi `region == getAdminRegion()` di Firestore Rules), dan `super_admin` (lintas seluruh daerah, kelola pengguna, analitik, & migrasi database).
+- **Audio-Gated & Phase-Based Quiz Engine (`AudioCompletionService` + `StoryQuizScreen`)**: Tombol **Mulai Kuis** pada `StoryDetailScreen` dan pembukaan gembok di `QuizScreen` baru aktif setelah pemutar `audioplayers` mencapai status selesai (`PlayerState.completed`). Alur kuis disusun bertahap: `Pilihan Ganda (PG)` → `Hasil PG` → `Benar/Salah (B/S)` → `Hasil B/S` → `Uraian/Essay` → `Hasil Akhir`, dengan umpan balik warna instan tanpa tombol kembali agar evaluasi tetap objektif.
+- **CMS Guru Lengkap + Parser Soal Massal & Koreksi Essay**: Melengkapi panel guru dengan upload gambar (kompresi maks. `1920×1080` kualitas `85`, batas `5 MB`) dan audio, manajemen daerah dinamis (`ReorderableListView` drag-and-drop), auto-mapper wilayah, seeder ~300 soal batch, **Bulk Import Regex Parser** untuk menempel naskah soal mentah (PG, B/S, Uraian, Urutan), serta **Dialog Koreksi Essay** yang menghitung ulang `totalScore` dan `percentage` secara otomatis di Firestore.
+
+## Arsitektur
+
+### Cakupan 4 Daerah & 16 Cerita Rakyat Bawaan
+
+| Daerah | Warna Identitas | Daftar Cerita Rakyat |
+| :--- | :--- | :--- |
+| **Kuningan** (3 cerita) | `#6A4E23` (Cokelat) | Asal Usul Kota Kuningan Jawa Barat; Asal Usul Desa Subang Kuningan Jawa Barat; Legenda Kolam Keramat Cigugur |
+| **Yogyakarta** (4 cerita) | `#8B0000` (Merah Marun) | Roro Jonggrang dan Candi Prambanan; Asal Usul Kali Gajah Wong; Asal Usul Gubuk Rubuh; Asal Usul Gunung Merapi |
+| **Medan** (4 cerita) | `#1E5631` (Hijau Hutan) | Danau Toba; Anak Durhaka dari Mandailing (Sampuraga); Sejarah Batu Gantung; Si Beru Dayang dari Karo |
+| **Bangka** (5 cerita) | `#0077B6` (Biru Laut) | Asal Usul Nama Pulau Bangka; Gong Pusaka Nenek; Kaki Pelanduk Tidak Berbulu; Kelingking; Terjadinya Sungai Kepo (Kepoh) |
+
+### Lapisan Data (Cloud Firestore + Local Storage)
+
+- **Cloud Firestore Collections**: `users` (profil & role), `admin` (`super_admin` / `region_admin` beserta cakupan `region`), `admin_stories` (cerita, URL gambar/audio S3, durasi detik, tokoh, latar, kearifan lokal), `regions` (konfigurasi daerah, ikon, warna gradien, urutan), `quizzes` (soal PG, B/S, Essay, Urutan), dan `quiz_results` (rekap skor per bagian + jawaban uraian untuk dikoreksi guru; didukung composite index `userId ASC + completedAt DESC`).
+- **Penyimpanan Lokal (`SharedPreferences`)**: `dark_mode_enabled`, `favorite_stories`, `completed_audio_story_ids`, `rememberMe`, `userRole`, `notifications_enabled`, dan `selected_language`.
+
+## Hasil
+
+- **49 Layar UI Berfungsi Penuh (Terdokumentasi pada Viewport Mobile & Flutter Web):** Terdiri dari **10 layar** Onboarding Edukasi Kurikulum Merdeka & Autentikasi, **23 layar** modul Siswa termasuk mode gelap dan engine kuis bertahap, serta **16 layar** modul Admin/Guru mulai dari CRUD cerita/daerah hingga analitik & koreksi essay.
+- **Alur Audio-Gated & Kuis Terverifikasi End-to-End:** Tervalidasi pada rekaman aplikasi nyata—siswa memilih 4 daerah, memutar narasi audio dari S3 hingga selesai, melihat pembukaan struktur 20 soal, mengerjakan PG/B/S dengan umpan balik langsung, lalu mengirim 5 jawaban uraian untuk dinilai guru.
+- **Evaluasi Langsung Bersama Tim Dosen FKIP Universitas Kuningan:** Antarmuka, kesesuaian materi CP Fase C, serta alur cerita dan kuis didemonstrasikan serta ditinjau langsung bersama tim peneliti pendidikan Bahasa Indonesia.
+
+## Pelajaran & Audit Teknis
+
+Dokumentasi audit teknis PRD (Bagian 10) juga mencatat beberapa temuan nyata yang menjadi prioritas pengerasan sebelum rilis publik skala luas:
+
+1. **Keamanan Kredensial Storage & Firestore Rules**: Memindahkan kredensial client NevaObjects S3 ke backend *pre-signed URL* (Cloud Functions / API perantara) serta menambahkan rule collection `feedback` di `firestore.rules` agar pengiriman umpan balik siswa tidak ditolak rule *default deny*.
+2. **Konsistensi Skema Riwayat & Form Admin**: Menyelaraskan nama field pembacaan skor riwayat siswa (`totalScore`, `pgCorrect`, `tfCorrect`, `percentage`), melengkapi input `fullStory`/`category`/`description` pada form edit cerita, menghubungkan tipe soal `ordering` ke fase kuis siswa serta `MigrationScreen` ke tombol quick actions admin.
+3. **Menjaga PRD sebagai Single Source of Truth**: Memperbarui dokumentasi proyek dari referensi storage lama (Appwrite) ke implementasi aktual (NevaObjects S3) mencegah kebingungan saat onboarding pengembang baru.

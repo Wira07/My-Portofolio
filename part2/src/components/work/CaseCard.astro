@@ -29,20 +29,19 @@ const href = localePath(locale, `/work/${item.data.slug}`);
         : "flex flex-col"}
     >
       <div
-        class={`overflow-hidden rounded-[var(--radius-md)] border border-[var(--line)] bg-[var(--surface-2)] ${
-          layout === "stack" ? "lg:col-span-6 aspect-[16/10]" : "m-4 mb-0 aspect-[16/10]"
+        class={`flex items-center justify-center overflow-hidden rounded-[var(--radius-md)] border border-[var(--line)] bg-[var(--surface-2)] ${
+          layout === "stack" ? "lg:col-span-6 aspect-[16/9]" : "m-4 mb-0 aspect-[16/9]"
         }`}
       >
         <img
           src={item.data.cover}
           alt={item.data.coverAlt}
           width="1280"
-          height="800"
+          height="720"
           loading={index < 2 ? "eager" : "lazy"}
           decoding="async"
           transition:name={`work-cover-${item.data.slug}`}
-          data-parallax-img
-          class="h-full w-full object-cover transition-transform duration-500 ease-[var(--ease-studio)] group-hover:scale-[1.03]"
+          class="h-full w-full object-contain transition-transform duration-500 ease-[var(--ease-studio)] group-hover:scale-[1.02]"
         />
       </div>
 

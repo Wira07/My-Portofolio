@@ -1,88 +1,166 @@
 ---
-title: "Salat Posture Detection (YOLO11 → TFLite)"
+title: "SalatLens AI — Salat Posture Detection (YOLO11n → TFLite)"
 slug: "salat-detection"
 locale: "en"
-summary: "Seven-class YOLO11 posture detection model quantized to TFLite and integrated directly inside a native Kotlin Android app."
-category: ["ai", "android"]
+summary: "On-device Android app (YOLO11n + TFLite) for real-time 7-class prayer posture detection, rakaat tracking, and 100% offline gallery testing."
+category: ["ai", "android", "uiux"]
 role: "AI Pipeline & Android TFLite Engineer"
-year: 2025
-duration: "TODO_METRIC"
-client: "Mobile Education Research App"
-stack: ["Python", "YOLO11", "TensorFlow Lite", "Kotlin", "CameraX", "NNAPI / GPU Delegate"]
-cover: "/images/work/salat-detection.png"
-coverAlt: "Blueprint of 7-class YOLO11 posture model quantized to Android TFLite"
-draft: true
+year: 2026
+duration: "2025–2026 · Research, AI Pipeline, Device Testing & UI"
+client: "Mobile Education Research App (On-Device Islamic Prayer Assistant)"
+stack: ["Python", "Ultralytics YOLO11n", "TensorFlow Lite 2.16.1", "Kotlin", "CameraX 1.4.1", "GPU Delegate + CPU Fallback", "Material 3", "SQLite", "Jetpack DataStore"]
+cover: "/images/work/salat-lens/banner.jpg"
+coverAlt: "SalatLens AI banner showcasing Home, Session Detail, and Offline Gallery Detection screens on Android"
+draft: false
 metrics:
   - label: "Posture Classes Supported"
     value: "7 Classes"
-    note: "Offline on-device posture inference"
+    note: "raising, ruku, sitting, sujud, takbeer, tashhud, tasleem"
+  - label: "TFLite Model Size"
+    value: "10.14 MiB"
+    note: "best.tflite · 10,632,508 bytes, FP32, 355 operators"
   - label: "Per-Frame Latency"
-    value: "TODO_METRIC"
-    note: "Varies across mobile SoC tiers"
-  - label: "Quantized TFLite Size"
-    value: "TODO_METRIC"
-    note: "Pending final INT8/FP16 profile"
-links: {}
+    value: "~760–1176 ms"
+    note: "4-thread CPU on RMX3710 (Android 15) + letterbox & NMS"
+  - label: "Privacy & Network"
+    value: "100% Offline"
+    note: "0 bytes of camera video or photos uploaded externally"
+  - label: "Automated Tests"
+    value: "14 Tests"
+    note: "10 JVM Unit Tests + 4 Device Instrumented Tests passed"
+  - label: "UI Coverage"
+    value: "13 Screens"
+    note: "Material 3 Light & Dark, 5 tabs, Android 15 edge-to-edge"
+links:
+  repo: "https://github.com/Wira07/salatlens"
 architecture:
-  title: "YOLO11 to On-Device Android TFLite Inference Flow"
-  caption: "All 7 posture detections run 100% locally on the handset without uploading camera frames."
+  title: "SalatLens AI On-Device Pipeline (YOLO11n → TFLite + PrayerTracker)"
+  caption: "All 640×640 letterbox preprocessing, planar NCHW best.tflite inference, NMS (IoU 0.45), smoothing, and rakaat tracking run locally on Android."
   nodes:
-    - { id: "yolo", label: "YOLO11 Model", sub: "7-Class Posture Weights", group: "input" }
-    - { id: "tflite", label: "TFLite Converter", sub: "FP16 / INT8 Quantization", group: "core" }
-    - { id: "camx", label: "Kotlin CameraX", sub: "ImageAnalysis Frame Buffer", group: "core" }
-    - { id: "interp", label: "TFLite Interpreter", sub: "NMS & Tensor Post-Process", group: "storage" }
-    - { id: "feedback", label: "UI Overlay", sub: "Live Posture Guidance", group: "output" }
+    - { id: "input", label: "CameraX / Gallery", sub: "RGBA_8888 + Rotation & Mirror", group: "input" }
+    - { id: "prep", label: "Letterbox 640×640", sub: "fillInputFloats (NCHW FP32)", group: "core" }
+    - { id: "tflite", label: "TFLite best.tflite", sub: "355 Ops · GPU/CPU Fallback", group: "core" }
+    - { id: "post", label: "Decode & NMS", sub: "IoU 0.45 + Vote 3/5/8 Frames", group: "core" }
+    - { id: "tracker", label: "PrayerTracker & DB", sub: "HUD Overlay, Rakaat, SQLite", group: "output" }
   edges:
-    - { from: "yolo", to: "tflite", label: "Export" }
-    - { from: "tflite", to: "interp", label: "App Asset" }
-    - { from: "camx", to: "interp", label: "RGB Tensor" }
-    - { from: "interp", to: "feedback", label: "7-Class Output" }
+    - { from: "input", to: "prep", label: "RGB Frame" }
+    - { from: "prep", to: "tflite", label: "[1,3,640,640]" }
+    - { from: "tflite", to: "post", label: "[1,11,8400]" }
+    - { from: "post", to: "tracker", label: "Stable Posture" }
   mermaid: |
     flowchart LR
-      M[YOLO11 7-Class Weights] --> C[ONNX / TFLite Quantization]
-      C --> A[Android Assets .tflite]
-      CAM[CameraX Analyzer Kotlin] --> INT[TFLite Interpreter + NMS]
-      A --> INT
-      INT --> UI[Real-Time Posture Overlay]
+      A["CameraX ImageAnalysis (RGBA_8888)"] --> B["Rotation & Mirror Matrix"]
+      G["Gallery / 7 Sample Photos (inScaled=false)"] --> B
+      B --> C["Letterbox 640x640 (RGB 114,114,114)"]
+      C --> D["fillInputFloats (NCHW Planar FP32)"]
+      D --> E["TFLite Interpreter (best.tflite)"]
+      E --> F["Decode [1, 11, 8400] + NMS (IoU 0.45)"]
+      F --> H["CameraOverlayView (Bounding Box + % Confidence)"]
+      F --> I["Temporal Smoothing (Majority Vote 3/5/8 Frames)"]
+      I --> J["PrayerTracker (Rakaat, Sequence Score, Warnings)"]
+      J --> K["SQLite (Session & MovementEvent) + SessionSummary"]
 gallery:
-  - src: "/images/work/salat-detection.png"
-    alt: "YOLO11 to Android TFLite posture detection architecture"
-    caption: "Offline edge inference architecture integrated with Kotlin CameraX."
-    width: 1280
-    height: 800
+  - src: "/images/work/salat-lens/banner.jpg"
+    alt: "SalatLens AI banner showcasing Session Detail, Home, and Gallery Detection screens"
+    caption: "SalatLens AI banner — previewing Material 3 Session Detail, Home dashboard, and Offline Gallery Detection on Android."
+    width: 1024
+    height: 576
+  - src: "/images/work/salat-lens/ui-mockup.png"
+    alt: "SalatLens AI Material 3 UI mockup featuring 6 primary screens at 360x800 dp"
+    caption: "UI Mockup (6 Primary Screens — Material 3 Emerald-Gold): Home, Prayer & Mode Picker, Training History, Session Detail, Gallery Detection, and Photo Result."
+    width: 721
+    height: 1024
+  - src: "/images/work/salat-lens/wireframe.png"
+    alt: "SalatLens AI low-fidelity 6-screen wireframe W01 through W06 with component annotations"
+    caption: "Low-Fidelity Wireframe (6 Screens W01–W06) with layout hierarchy annotations prior to Material 3 visual styling."
+    width: 667
+    height: 1024
 featured: false
 order: 8
 ---
 
 ## Context
 
-Guided prayer-learning apps must give instant posture feedback privately without requiring fast continuous internet connections or streaming bedroom camera feeds to cloud GPUs.
+Guided prayer-learning apps must deliver instant real-time feedback while users practice prayer movement sequences—such as live posture recognition, next-movement guidance, and automatic rakaat counting—without depending on fast internet connections or uploading private video streams to external servers.
+
+**SalatLens AI** addresses these needs through three core modes across six prayer types (`Subuh`, `Zuhur`, `Asar`, `Magrib`, `Isya`, and `Salat Sunnah`):
+
+1. **Practice Mode (`PRACTICE`)** — Guides the next expected posture, scores sequence accuracy, and raises alerts when movements stray or rakaat count is incomplete/excessive.
+2. **Free Mode (`FREE`)** — Logs detected postures continuously without sequence penalties.
+3. **Rakaat Reminder Mode (`REMINDER`)** — Minimalist high-contrast layout with a large rakaat counter so users stay focused without losing track of rakaat counts.
+
+> **Fiqh Disclaimer:** *SalatLens is a learning aid. AI detection results do not determine the religious validity of prayer. Please consult a qualified teacher or scholar for fiqh rulings.*
 
 ## Problem
 
-1. **Privacy and latency constraints**: Cloud inference introduces roundtrip lag and sensitive video uploads.
-2. **Python-to-Kotlin tensor alignment**: Raw YOLO output matrices require careful coordinate rescaling, rotation handling, and Non-Maximum Suppression inside Kotlin.
-3. **APK size vs accuracy**: Full desktop weights exceed practical mobile storage budgets without quantization.
+Stabilizing the application from a Python model export to reliable real-device Android execution surfaced five key engineering challenges:
+
+1. **Privacy & Network Latency Constraints** — Streaming continuous camera frames to a cloud inference server adds roundtrip lag, bandwidth cost, internet dependency, and severe privacy concerns when filming personal worship in private spaces.
+2. **Tensor Layout Mismatch between Python (YOLO11) and Android (TFLite)** — The exported Ultralytics YOLO11n `best.tflite` model expects an input tensor shape of **`[1, 3, 640, 640]` (NCHW / channels-first)**, whereas the initial Kotlin pipeline wrote pixels as **NHWC (`[1, 640, 640, 3]`, interleaved RGB)**. Because total byte length matched (`4,915,200 bytes`), TFLite threw no runtime exception—but received scrambled pixel channels and produced zero detections. Normalized box coordinates (`1/640`), camera sensor rotation, front-camera mirroring, inverse letterbox mapping to `PreviewView` (`FILL_CENTER`), and Non-Maximum Suppression (NMS) also required exact Kotlin alignment.
+3. **Model Footprint, Frame Allocation, & Memory Churn** — Repeatedly executing full object detection on CameraX `RGBA_8888` streams risks per-frame `Bitmap`, `FloatArray`, and `IntArray` churn or OOM pressure on mid-tier devices.
+4. **Concurrency & TFLite Interpreter Lifecycle Stability** — Initializing `SalatDetector` on `Dispatchers.IO`, inferring on `cameraExecutor`, and invoking `shutdownNow()` + `close()` on the Main Thread during `onDestroy()` triggered `IllegalStateException: The Interpreter has already been closed` races while frames were mid-flight, violated `GpuDelegate` thread-affinity, and caused duplicate `finishAndSaveSession()` calls.
+5. **Prediction Jitter & Android 15 UX Details** — Raw per-frame detections flicker during movement transitions; on the UI layer, Android 15 edge-to-edge (`targetSdk = 37`), gallery EXIF orientation, and Material `Slider` `stepSize` validation (persisted non-multiples of `0.05` triggering `BaseSlider.validateValues` crashes) required defensive guards.
 
 ## Approach & Technical Trade-Offs
 
-- **On-Device TFLite Execution over Cloud Inference**: Running the 7-class model directly on Android preserves user privacy and cuts per-user inference cost to zero. *Trade-off*: demands explicit Kotlin NMS post-processing and strict tensor stride verification.
-- **Quantized Export with Delegate Fallback**: Configured hardware delegates (NNAPI/GPU) with graceful CPU fallback across varied Android devices.
+- **On-Device Inference (TFLite) over Cloud API**: Running the 7-class detector locally guarantees zero server GPU cost, 100% offline operation, and strict video privacy. *Trade-off*: the app must implement manual letterbox preprocessing, channel-layout adaptation, and NMS in Kotlin while accepting higher CPU latency (~0.76–1.18 s per frame) than server GPUs.
+- **Dynamic Tensor Shape Inspection + Pre-Allocated Buffers**: `SalatDetector` inspects input and output tensor shapes on initialization (`isInputChannelFirst` and `isShapeChannelFirst`), using `SalatDetector.fillInputFloats()` to pack either planar NCHW (`R...G...B...`) or interleaved NHWC dynamically. Letterbox rescaling reuses a single `640×640` `Bitmap` and `Canvas` (`outputBitmap`), while `inputBuffer`, `inputFloats`, `pixelValues`, and output arrays are allocated once per detector instance.
+- **Single-Thread Executor + GPU Delegate with Automatic CPU Fallback**: All `SalatDetector` lifecycle calls (`init`, `detectFromImageProxy`, `close()`) are serialized on a single `ExecutorService` (`cameraExecutor` for live camera, `detectorExecutor` for photo inspection), paired with ordered `imageAnalysis?.clearAnalyzer()` and `executor.shutdown()` plus `isActivityActive` and `AtomicBoolean` (`isFinishingSession`) guards. If `GpuDelegate` fails during initialization or `run()`, the detector rebuilds on CPU (`useGpu = false`) and retries once automatically.
+- **Temporal Smoothing + `PrayerTracker` State Machine**: Per-frame outputs pass through a majority-vote window (`3`, `5`, or `8` frames) before reaching `PrayerTracker` (`minDurationMs = 400 ms`). This deterministic filter stabilizes posture labels without training a separate sequence model while catching sequence deviations (`SEQUENCE_STRAY`), premature tasleem (`UNDER_RAKAAT`), and excess rakaat (`OVER_RAKAAT`).
+- **Local SQLite + DataStore with Explicit Save**: Session history and posture timelines persist in SQLite (`SalatDatabaseHelper` + `SessionDao`). Settings persist in Jetpack DataStore with automatic threshold sanitization (`SettingsRepository.snapThresholdToStep`) and an explicit **Save Settings** (`saveAllSettings`) action to avoid partial state writes.
+- **Material 3 Emerald-Gold + 5-Tab Navigation & 1-Tap Sample Testing**: Redesigned with an Emerald-Teal & Warm-Gold Material 3 theme, 5-tab bottom navigation (`Beranda`, `Riwayat`, `Latihan`, `Panduan`, `Setelan`), Android 15 window insets via `BottomNavHelper`, and 7 bundled sample photos (`res/drawable/sample_salat_*.jpg`) inside `PhotoDetectActivity` and `GuideDetailActivity` for instant offline testing.
 
 ## Architecture
 
-A 7-class Python YOLO11 model exports to `.tflite`, ships inside Android assets, and consumes normalized CameraX `ImageAnalysis` buffers in real time.
+### Internal Model Specifications (`best.tflite`)
+
+Verified via FlatBuffer inspection on `app/src/main/assets/best.tflite`:
+
+- **Architecture & Version:** Ultralytics YOLO11n (`task: detect`, `imgsz: [640, 640]`, `355` TFLite operators)
+- **Training Dataset:** *Salat Posture Recognition Dataset by Belkis Hassani* (`7` classes)
+- **Input Tensor (`Tensor[0]`):** `serving_default_args_0`, shape `[1, 3, 640, 640]`, `FLOAT32`, immediately followed by `op[0] = TRANSPOSE(perm=[0, 2, 3, 1])` inside the model graph
+- **Output Tensor (`Tensor[573]`):** `serving_default_output_0_output`, shape `[1, 11, 8400]`, `FLOAT32` (already passed through `op[352] = LOGISTIC` for 7 class scores and `op[353] = MUL(1/640)` for `[0..1]` normalized `cx, cy, w, h` box coordinates)
+
+| Class ID | Model Label (`labels.txt`) | Posture Name (`Movement.kt`) |
+| :---: | :--- | :--- |
+| `0` | `raising` | I'tidal |
+| `1` | `ruku` | Ruku' |
+| `2` | `sitting` | Sitting Between Two Sujud |
+| `3` | `sujud` | Sujud |
+| `4` | `takbeer` | Takbiratul Ihram |
+| `5` | `tashhud` | Tasyahud |
+| `6` | `tasleem` | Salam |
+
+### Core Kotlin Module Structure
+
+- `ml/` — `SalatDetector.kt`, `Letterbox.kt`, `DetectionResult.kt`
+- `domain/` — `PrayerTracker.kt`, `Movement.kt`, `PrayerType.kt`, `PrayerMode.kt`, `PrayerTrackerState.kt`, `PrayerWarning.kt`
+- `data/` — `SalatDatabaseHelper.kt`, `SessionDao.kt`, `SessionEntity.kt`, `MovementEventEntity.kt`, `SettingsRepository.kt`
+- `ui/` — `DetectionActivity.kt`, `CameraOverlayView.kt`, `PhotoDetectActivity.kt`, `HomeActivity.kt`, `SelectPrayerActivity.kt`, `SessionSummaryActivity.kt`, `HistoryActivity.kt`, `GuideActivity.kt`, `SettingsActivity.kt`, `BottomNavHelper.kt`
 
 ## Outcomes
 
-- Functional offline 7-class posture inference pipeline running natively inside Kotlin.
-- Final latency and size numbers remain withheld for verification pending broad handset profiling.
+- **Verified Live Camera & Photo Detection:** After fixing NCHW input packing and coordinate scaling, bounding boxes, movement labels, and confidence scores align accurately on subjects across both live camera and **Gallery Detection** screens.
+- **Crash-Free Execution on Physical Device:** Resolved `The Interpreter has already been closed` concurrency crashes and `BaseSlider.validateValues` (`0.46363637` non-multiple of `0.05`) exceptions, verified directly on `RMX3710 - Android 15` with `0` crashes in `logcat -b crash`.
+- **Measured Evaluation on 7 Sample Drawables (`best.tflite` on `RMX3710 - Android 15`, threshold `0.45`):**
+
+| Target Posture | Drawable File | `best.tflite` Prediction | Confidence | Evaluation Notes |
+| :--- | :--- | :--- | :---: | :--- |
+| **Takbiratul Ihram** | `sample_salat_takbeer.jpg` | `takbeer` | **98.5%** | Detected with high stability |
+| **Ruku'** | `sample_salat_ruku.jpg` | `ruku` | **92.0%** | Accurate side-profile detection |
+| **Sujud** | `sample_salat_sujud.jpg` | `sujud` | **87.2%** | Accurate side-profile detection |
+| **Tasyahud** | `sample_salat_tashhud.jpg` | `tashhud` | **82.8%** | Accurate detection with raised index finger |
+| **Sitting** | `sample_salat_sitting.jpg` | `tashhud` *(overlap)* | **82.3%** | Side seated silhouette closely resembles tasyahud in a box-only detector |
+| **Salam** | `sample_salat_tasleem.jpg` | `sitting` *(overlap)* | **68.3%** | In a single static frame, seated posture dominates subtle head turn |
+| **I'tidal** | `sample_salat_raising.jpg` | *Below `0.45`* | — | Raw `17.1%` score in low-threshold (`0.05`) check; standing transition is angle/dataset sensitive |
+
+- **Automated Test Verification:**
+  - **JVM Unit Tests (`.\gradlew.bat testDebugUnitTest`):** **10/10 Passed** (`ExampleUnitTest`, `PrayerTrackerTest`, `SalatDetectorPreprocessingTest`, `SettingsThresholdSnapTest`).
+  - **Device Instrumented Tests (`.\gradlew.bat connectedDebugAndroidTest` on `RMX3710 - 15`):** **4/4 Passed** (`ExampleInstrumentedTest`, `SalatDetectorInstrumentedTest`, `SampleDrawablesVerificationTest`).
 
 ## Lessons Learned
 
-Verifying RGB normalization, stride alignment, and sensor rotation between Python training and Kotlin camera buffers on day one saves days of subtle coordinate debugging.
-
-## Gallery
-
-Architecture topology diagram shown above.
-
+1. **Validate the Python ↔ Kotlin Tensor Contract from Day One**: An **NCHW vs NHWC** input mismatch raises no runtime error because total byte count is identical, yet silently scrambles visual features entering the model. Inspecting FlatBuffer shapes directly and encoding shape checks inside automated instrumented tests (`SalatDetectorInstrumentedTest`) prevents subtle silent failures.
+2. **Single-Thread Affinity for the Entire TFLite Interpreter Lifecycle**: Binding initialization, frame inference, and `close()` onto a single dedicated executor eliminates closing race conditions while honoring hardware delegate (`GpuDelegate`) thread-affinity rules.
+3. **Limits of Single-Frame Bounding-Box Detectors on Fine-Grained Postures**: Seated postures sharing nearly identical global silhouettes—*sitting*, *tashhud*, and *tasleem* (differing mainly by finger pose or head rotation)—hit natural class overlap in whole-body bounding-box detection. Adding keypoint pose estimation (hand/head landmarks) or temporal sequence modeling alongside FP16/INT8 quantization can cut CPU latency from ~1 s toward `<150 ms` while cleanly separating seated states.
+4. **Defensive Validation for Persisted Settings & Android 15 System Bars**: Components like Material `Slider` throw fatal exceptions if fed legacy stored floats misaligned with `stepSize`, and Android 15 `targetSdk` enforces consistent `WindowInsetsCompat.Type.systemBars()` handling across every primary and secondary activity.

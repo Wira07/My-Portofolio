@@ -179,6 +179,7 @@ export function initStudioMotion(): void {
     const match = raw.match(/^(\d+(?:\.\d+)?)(.*)$/);
     if (!match) return;
     const endNum = parseFloat(match[1]);
+    const decimals = (match[1].split(".")[1] || "").length;
     const suffix = match[2] || "";
     const obj = { val: 0 };
     ScrollTrigger.create({
@@ -191,7 +192,7 @@ export function initStudioMotion(): void {
           duration: 0.75,
           ease: "power2.out",
           onUpdate: () => {
-            el.textContent = `${Number.isInteger(endNum) ? Math.round(obj.val) : obj.val.toFixed(1)}${suffix}`;
+            el.textContent = `${decimals > 0 ? obj.val.toFixed(decimals) : Math.round(obj.val)}${suffix}`;
           }
         });
       }

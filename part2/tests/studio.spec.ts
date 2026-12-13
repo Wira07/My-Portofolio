@@ -35,7 +35,7 @@ test.describe("wira.studio — Acceptance Criteria Suite", () => {
   test("Work page category filtering filters cards dynamically", async ({ page }) => {
     await page.goto("/work");
     const allCards = page.locator("[data-work-card]");
-    await expect(allCards).toHaveCount(9);
+    await expect(allCards).toHaveCount(10);
 
     await page.locator('[data-work-filter="iot"]').click();
     const visibleCards = page.locator("[data-work-card]:not([hidden])");

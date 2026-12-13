@@ -2,83 +2,160 @@
 title: "Smart Attendance AI"
 slug: "smart-attendance-ai"
 locale: "en"
-summary: "Android attendance system combining YOLO11 face detection, identity recognition, and anti-spoofing liveness validation."
-category: ["android", "ai"]
-role: "Mobile & AI Integration Engineer"
-year: 2025
-duration: "TODO_METRIC"
-client: "Applied R&D Initiative"
-stack: ["Kotlin", "CameraX", "YOLO11", "Face Recognition", "Liveness Detection", "REST API"]
-cover: "/images/work/smart-attendance-ai.png"
-coverAlt: "Blueprint of Smart Attendance AI using YOLO11 and liveness checks"
-draft: true
+summary: "End-to-end biometric attendance ecosystem combining Android Kotlin (MobileFaceNet 128-d, YOLO11, Liveness, Room DB) with Laravel 11 Web Admin & DomPDF."
+category: ["android", "web", "ai", "uiux"]
+role: "Android AI & Full-Stack Laravel Engineer"
+year: 2026
+duration: "2025–2026 · Android Client, On-Device AI & Laravel 11 Web Admin"
+client: "Integrated Academic Attendance Ecosystem (Android + Web)"
+stack: ["Kotlin", "CameraX", "YOLO11 TFLite", "MobileFaceNet 128-d", "Google ML Kit", "Room DB", "Laravel 11", "MySQL", "Sanctum", "Tailwind CSS v4", "DomPDF"]
+cover: "/images/work/smart-attendance-ai/banner.jpg"
+coverAlt: "Smart Attendance AI banner displaying Laravel 11 Web Admin Dashboard alongside real-time MobileFaceNet 128-d Android biometric check-in"
+draft: false
 metrics:
-  - label: "Verification Turnaround"
-    value: "TODO_METRIC"
-    note: "Cross-device profiling in progress"
-  - label: "Spoof Rejection Rate"
-    value: "TODO_METRIC"
-    note: "Pending multi-lighting test dataset"
+  - label: "Embedding Vector"
+    value: "128-d"
+    note: "MobileFaceNet + L2 Normalization & Cosine Similarity"
+  - label: "Match Threshold"
+    value: "0.55"
+    note: "Cosine >= 0.55 check-in · >= 0.50 duplicate guard"
+  - label: "Auto-Generated Sessions"
+    value: "16 Sessions"
+    note: "Weekly course schedules auto-create meetings 1–16"
+  - label: "UI Coverage"
+    value: "15 Screens"
+    note: "7 Material 3 Android screens + 8 Laravel 11 Web Admin screens"
+  - label: "Database Schema"
+    value: "5 Tables"
+    note: "MySQL: students, subjects, schedules, meetings, attendances"
+  - label: "REST API v1"
+    value: "4 Endpoints"
+    note: "Laravel 11 Sanctum Bearer Auth + bulk sync & DomPDF"
 links: {}
 architecture:
-  title: "Attendance Pipeline: CameraX -> Liveness -> Embedding Match"
-  caption: "YOLO11 extracts clean face ROIs prior to liveness validation and vector matching."
+  title: "On-Device Android Biometric Pipeline ↔ Laravel 11 Web Admin & REST API"
+  caption: "YOLO11 + ML Kit + MobileFaceNet 128-d inference runs offline-first with Room DB on Android, then syncs to Laravel 11 + MySQL via Sanctum Bearer Auth."
   nodes:
-    - { id: "cam", label: "Android CameraX", sub: "YUV / Bitmap Frame Stream", group: "input" }
-    - { id: "yolo", label: "YOLO11 Detector", sub: "Fast Face Localization", group: "core" }
-    - { id: "live", label: "Liveness Check", sub: "Blink & Micro-Motion", group: "core" }
-    - { id: "embed", label: "Face Matcher", sub: "Cosine Distance Scoring", group: "storage" }
-    - { id: "log", label: "Attendance API", sub: "Verified Timestamp Log", group: "output" }
+    - { id: "cam", label: "CameraX + YOLO11", sub: "Real-Time Person Detection", group: "input" }
+    - { id: "live", label: "ML Kit + Liveness", sub: "Face Crop & Blink Check", group: "core" }
+    - { id: "embed", label: "MobileFaceNet 128-d", sub: "L2 Norm + Cosine 0.55", group: "core" }
+    - { id: "room", label: "Room DB Offline", sub: "Local Student & Log Cache", group: "storage" }
+    - { id: "laravel", label: "Laravel 11 & MySQL", sub: "Sanctum Sync, 16 Sessions, PDF", group: "output" }
   edges:
-    - { from: "cam", to: "yolo", label: "Frame" }
-    - { from: "yolo", to: "live", label: "ROI Crop" }
-    - { from: "live", to: "embed", label: "Pass" }
-    - { from: "embed", to: "log", label: "Verified ID" }
+    - { from: "cam", to: "live", label: "Face ROI" }
+    - { from: "live", to: "embed", label: "Pass Blink" }
+    - { from: "embed", to: "room", label: "128-d Log" }
+    - { from: "room", to: "laravel", label: "Bulk Sync" }
   mermaid: |
     flowchart LR
-      A[CameraX Frame] --> B[YOLO11 Face ROI]
-      B --> C[Liveness Challenge]
-      C -->|Real Person| D[Face Embedding Match]
-      D --> E[Attendance Log API]
+      A["CameraX + YOLO11 TFLite (Person Detection)"] --> B["ML Kit Face Detection + Blink Liveness"]
+      B -->|"Passed Liveness"| C["MobileFaceNet 128-d Float Vector + Cosine Similarity (0.55)"]
+      C --> D["Room Database (Offline-First) & Per-Session Duplicate Guard"]
+      D <-->|"REST API v1 (Laravel Sanctum)"| E["Laravel 11 + MySQL (16 Meetings, AI Logs & DomPDF Export)"]
 gallery:
-  - src: "/images/work/smart-attendance-ai.png"
-    alt: "Smart Attendance AI system architecture diagram"
-    caption: "Layered camera frame pipeline from detection to verified attendance."
+  - src: "/images/work/smart-attendance-ai/banner.jpg"
+    alt: "Smart Attendance AI ecosystem banner combining Laravel 11 Web Admin and Android mobile screens"
+    caption: "Smart Attendance AI Banner — integrated on-device Android biometric client paired with a Laravel 11 Web Admin & REST API backend."
     width: 1280
-    height: 800
+    height: 720
+  - src: "/images/work/smart-attendance-ai/android-showcase-1.png"
+    alt: "Four Android screens: Main Dashboard, Live Face Check-In at 82%, Two-Step NIM Registration, and Oval Liveness Scan"
+    caption: "Mobile Client (Part 1 — 4 Screens): Nordic Institutional Dashboard, Live FaceNet 128-d Recognition (82% score), 2-Step Registration, and Optical Oval Liveness."
+    width: 1280
+    height: 720
+  - src: "/images/work/smart-attendance-ai/android-showcase-2.png"
+    alt: "Three Android screens: Student Biometric Directory, Teaching Attendance JP Calculator, and Sanctum API Sync Profile"
+    caption: "Mobile Client (Part 2 — 3 Screens): Student Directory with 128-d readiness badge, Teaching Attendance & automatic JP calculation, and Sanctum API Sync Profile."
+    width: 1280
+    height: 720
+  - src: "/images/work/smart-attendance-ai/web_login.png"
+    alt: "Administrator Sign In page of the Laravel 11 Web Admin dashboard"
+    caption: "Web Admin 1 — Administrator Sign In: protected authentication gateway for monitoring dashboard access."
+    width: 1920
+    height: 991
+  - src: "/images/work/smart-attendance-ai/web_dashboard.png"
+    alt: "Web Admin Overview showing real-time Computer Vision pipeline status and recent attendance table"
+    caption: "Web Admin 2 — Dashboard Overview & AI Pipeline Status: live Android attendance feed displaying YOLO confidence and Cosine Similarity scores."
+    width: 1920
+    height: 991
+  - src: "/images/work/smart-attendance-ai/web_students.png"
+    alt: "Student management table displaying 128-d biometric embedding readiness status"
+    caption: "Web Admin 3 — Student & 128-d Vector Management: registered student directory tracking AI embedding readiness."
+    width: 1920
+    height: 991
+  - src: "/images/work/smart-attendance-ai/web_subjects.png"
+    alt: "Course management view for subject codes, titles, and assigned lecturers"
+    caption: "Web Admin 4 — Course Management: CRUD workflows for subject codes, titles, and lecturers."
+    width: 1920
+    height: 991
+  - src: "/images/work/smart-attendance-ai/web_schedules.png"
+    alt: "Weekly academic schedule screen featuring 16-session auto-generation"
+    caption: "Web Admin 5 — Course Schedules: weekly scheduling engine that automatically generates 16 meeting sessions."
+    width: 1920
+    height: 991
+  - src: "/images/work/smart-attendance-ai/web_meetings.png"
+    alt: "Meetings list showing sessions 1 through 16 and their live statuses"
+    caption: "Web Admin 6 — Meetings Directory & Session Status: tracking sessions 1–16 per course."
+    width: 1920
+    height: 991
+  - src: "/images/work/smart-attendance-ai/web_meeting_detail.png"
+    alt: "Detailed meeting attendance roster displaying per-student YOLO confidence and face similarity scores"
+    caption: "Web Admin 7 — Meeting Attendance Detail & Status Control: per-session roster with YOLO Confidence & Face Similarity metrics."
+    width: 1920
+    height: 991
+  - src: "/images/work/smart-attendance-ai/web_reports.png"
+    alt: "Attendance reporting console with course and date filters plus DomPDF export"
+    caption: "Web Admin 8 — Attendance Reports & PDF Export: filter records by course and date range with official DomPDF export."
+    width: 1920
+    height: 991
 featured: true
 order: 2
 ---
 
 ## Context
 
-Static selfie or PIN-based check-ins are trivially bypassed with printed photos or second phone screens. **Smart Attendance AI** combines native Android camera capture with layered computer vision verification.
+**Smart Attendance AI** is an end-to-end academic attendance ecosystem pairing an **on-device Computer Vision Android application** (`face_recognition_android`) with a **Laravel 11 Web Admin & REST API backend** (`admin_face_recognation`).
+
+On the handset, the Android app performs person/face detection, anti-spoofing liveness validation, **MobileFaceNet 128-d** feature extraction, and **Cosine Similarity** matching in real time inside an **offline-first** Room database architecture, before syncing verified attendance and AI inference logs to **Laravel 11 + MySQL** for 16-session tracking and official PDF reporting.
 
 ## Problem
 
-1. **Inconsistent doorway lighting** degrades naive facial embedding accuracy.
-2. **Presentation attacks (spoofing)** must be rejected prior to recording any attendance log.
-3. **Mid-range Android memory limits** require bounding frame size and processing cost so the preview stays responsive.
+1. **Presentation Spoofing & Duplicate Check-Ins** — PIN-based or static-photo check-ins can be bypassed using second screens or printed photos, and unstable taps risk recording duplicate attendance entries in the same lecture session.
+2. **Classroom Connectivity Gaps** — Server-side face recognition stalls when campus Wi-Fi or mobile signal drops, making local offline-first matching and caching mandatory.
+3. **Auditability Across 16 Academic Sessions** — Faculty administrators need a centralized dashboard to inspect 128-d biometric readiness, review per-check-in YOLO confidence and Cosine similarity scores, and generate formatted PDF reports without manual spreadsheets.
 
 ## Approach & Technical Trade-Offs
 
-- **YOLO11 ROI Extraction Before Recognition**: Cropping clean face regions via YOLO11 cuts background noise before liveness and recognition run. *Trade-off*: adds an explicit detection pass while lowering false matches in crowded entrances.
-- **Prompted Motion Liveness**: Avoids relying on hardware depth sensors absent across most budget Android handsets.
+- **On-Device Pipeline (YOLO11 + ML Kit + MobileFaceNet 128-d) + L2 Normalization**: CameraX streams frames through `yolo11n.tflite` and Google ML Kit Face Detection, extracting L2-normalized 128-float vectors via `facenet.tflite`. *Trade-off*: packaging TFLite weights increases client asset size, but delivers instant local matching with zero roundtrip dependency.
+- **Dual Cosine Thresholds (`0.55` Check-In / `0.50` Registration) + Blink Liveness**: Applies a strict **0.55** Cosine Similarity gate for live attendance, a **0.50** gate during onboarding to prevent duplicate face registrations, and blink liveness inside the optical oval reticle to block static photo spoofing.
+- **Offline-First Room DB + Sanctum Idempotent Bulk Sync**: Profiles, 128-d embeddings, student attendance, and teaching logs operate fully offline in Room SQLite, syncing in bulk via Laravel Sanctum (`/api/v1/attendance/sync`) backed by `updateOrCreate` and a unique `(student_id, meeting_id)` database constraint.
+- **Laravel 11 Web Admin with 16-Session Auto-Generator & DomPDF**: Weekly schedules automatically generate sessions 1 through 16 (`scheduled`, `berlangsung`, `selesai`), alongside instructor **Teaching Attendance** logging (auto-converting duration into 35–60 minute Teaching Hours / JP) and official PDF exports via **DomPDF**.
+- **Nordic Institutional UI (Material Design 3 & Tailwind CSS v4)**: Combines Dark/Light Material 3 edge-to-edge mobile UI with a Laravel Blade, Alpine.js, and Tailwind CSS v4 administrative dashboard.
 
 ## Architecture
 
-Kotlin CameraX supplies preview buffers to the YOLO11 face detector, validates genuine human motion, and compares identity vectors against registered profiles before writing to the attendance API.
+### Full-Stack Layers
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Mobile App** | Kotlin, Android SDK (Min API 24 / Target API 35), MVVM, ViewBinding, Material Design 3 |
+| **Computer Vision & AI** | CameraX API, Google ML Kit Face Detection, TensorFlow Lite (`facenet.tflite` 128-d & `yolo11n.tflite`) |
+| **Mobile Storage & Network** | Room Database, Coroutines & Flow, Retrofit 2, Gson, OkHttp Logging Interceptor |
+| **Web Backend & UI** | Laravel 11 (PHP 8.2+), Blade, Alpine.js, Tailwind CSS v4, Vite |
+| **Database & Export** | MySQL (`smart_attendance_ai`), Laravel Sanctum Bearer Auth, DomPDF |
+
+### MySQL Schema (`smart_attendance_ai`) & Sanctum REST API v1
+
+- **5 Core Tables**: `students` (unique `nim` + `embedding` `longText` 128-float array), `subjects` (unique `kode_mk`, `nama_mk`, `dosen`), `schedules` (`hari`, `jam_mulai`, `jam_selesai`, `ruangan`), `meetings` (`pertemuan_ke` 1–16, unique `(schedule_id, pertemuan_ke)`), and `attendances` (`status`, YOLO `confidence`, Cosine `similarity`, `photo`, unique `(student_id, meeting_id)`).
+- **4 Protected API Endpoints**: `POST /api/v1/login` (public → Sanctum Bearer token), `GET /api/v1/students` (fetches student roster + 128-d vectors), `GET /api/v1/meetings/today` (fetches active sessions for today), and `POST /api/v1/attendance/sync` (accepts bulk student & teaching attendance sync from Android).
 
 ## Outcomes
 
-- Unified multi-stage detection, anti-spoofing, and attendance submission flow built end-to-end.
-- Formal device benchmarks remain withheld for verification pending mid-tier handset test sweeps.
+- **15 Production Screens Documented End-to-End:** **7 Android screens** (Main Dashboard, Live Face Recognition scoring 82%, 2-Step NIM Registration, Blink Liveness Scan, Student Directory, Teaching Attendance JP Calculator, and Sanctum API Sync Profile) integrated with **8 Laravel 11 Web Admin screens** (Admin Login, AI Pipeline Overview, Students & 128-d Vectors, Subjects, 16-Session Auto-Schedules, Meetings, Meeting Detail with YOLO/Similarity scores, and DomPDF Reports).
+- **Real-Time AI Score Auditability & Duplicate Prevention:** Per-check-in `YOLO Confidence` and `Cosine Similarity` logs recorded on Android surface cleanly inside both the Web Overview and Meeting Detail views while enforcing one entry per student per session.
+- **Emulator, Physical LAN & Postman Ready:** Verified across Android Emulator (`10.0.2.2:8000`) and physical devices on LAN Wi-Fi (`http://<IP-LAN>:8000/api/`), packaged with `smart_attendance_ai.postman_collection.json`.
 
 ## Lessons Learned
 
-Biometric reliability in production depends heavily on camera UX guidance — lighting cues, distance framing, and clear retry prompts — alongside model precision.
-
-## Gallery
-
-Architecture blueprint shown above.
-
+1. **Separate Enrollment & Verification Thresholds:** Enforcing L2 vector normalization alongside `0.55` for check-ins and `0.50` for duplicate checks during registration prevents false matches and accidental duplicate identities across SQLite and MySQL.
+2. **Offline-First + Idempotent Bulk Sync:** Running inference on-device while anchoring server writes to `updateOrCreate` and composite unique keys keeps classroom attendance resilient against spotty Wi-Fi and retried bulk uploads.

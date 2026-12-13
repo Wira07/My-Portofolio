@@ -53,7 +53,8 @@ const workSlugs = [
   "techop-id",
   "orion-studio",
   "yolo11-detection",
-  "salat-detection"
+  "salat-detection",
+  "cerita-rakyat-nusantara"
 ];
 
 const noteSlugs = [

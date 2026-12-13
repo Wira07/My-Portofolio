@@ -52,16 +52,16 @@ const { item, locale, indexLabel } = Astro.props;
       </div>
     )}
 
-    <div class="mt-8 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface)]">
+    <div class="mt-8 flex items-center justify-center overflow-hidden rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface-2)]">
       <img
         src={item.data.cover}
         alt={item.data.coverAlt}
         width="1280"
-        height="800"
+        height="720"
         loading="eager"
         decoding="async"
         transition:name={`work-cover-${item.data.slug}`}
-        class="aspect-[16/9] max-h-[540px] w-full object-cover"
+        class="block h-auto max-h-[72vh] w-full object-contain"
       />
     </div>
   </div>

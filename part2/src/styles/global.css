@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@source not "../../dist";
+@source not "../../.astro";
+@source not "../../docs";
+@source not "../../test-results";
 @import "./tokens.css";
 @import "./typography.css";
 

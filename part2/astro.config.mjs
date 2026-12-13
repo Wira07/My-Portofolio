@@ -6,7 +6,12 @@ export default defineConfig({
   site: "https://wirasukma.dev",
   integrations: [mdx()],
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss()],
+    server: {
+      watch: {
+        ignored: ["**/dist/**", "**/.astro/**", "**/test-results/**"]
+      }
+    }
   },
   i18n: {
     defaultLocale: "id",

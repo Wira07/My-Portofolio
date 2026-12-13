@@ -184,3 +184,61 @@
   background: transparent;
 }
 
+.prose-studio h3 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1.35;
+  color: var(--text);
+  margin-top: 1.75rem;
+  margin-bottom: 0.65rem;
+}
+
+.prose-studio blockquote {
+  margin: 1.25rem 0;
+  padding: 0.875rem 1.125rem;
+  border-left: 2px solid var(--accent);
+  background: var(--surface);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  color: var(--text-dim);
+}
+
+.prose-studio blockquote p {
+  color: var(--text-dim);
+  font-size: 0.95rem;
+}
+
+.prose-studio table {
+  width: 100%;
+  margin: 1.25rem 0 1.5rem;
+  border-collapse: collapse;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-size: 0.9rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.prose-studio th,
+.prose-studio td {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose-studio th {
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  font-weight: 500;
+}
+
+.prose-studio tr:last-child td {
+  border-bottom: 0;
+}
+

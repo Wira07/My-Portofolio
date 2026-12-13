@@ -2,93 +2,182 @@
 title: "techop.id"
 slug: "techop-id"
 locale: "id"
-summary: "Platform web resmi agensi digital techop.id dibangun dengan Laravel Blade dan Tailwind CSS lengkap dengan alur konsultasi layanan."
+summary: "Platform software house Laravel 3-role (Admin CMS, Staff POS & Laporan, Portal Klien Live Tracking 5 tahap, Invoice PDF, Chat, & Forum PRO) — 40 layar."
 category: ["web", "uiux"]
-role: "Lead UI/UX & Full-Stack Laravel Developer"
+role: "Lead Full-Stack Laravel & UI/UX Engineer"
 year: 2026
-duration: "4 minggu"
+duration: "Multi-fase · Publik, 3 Panel Role & Portal Klien"
 client: "techop.id Digital Agency"
-stack: ["Laravel", "Blade Templates", "Tailwind CSS", "JavaScript", "Figma Design System"]
-cover: "/images/projects/portfolio-techop-home.png"
-coverAlt: "Tampilan beranda platform agensi digital techop.id"
+stack: ["Laravel", "Blade Templates", "Tailwind CSS", "AdminLTE 4", "Bootstrap 5", "MySQL", "Email OTP & RBAC", "PDF/Excel/Word Export"]
+cover: "/images/work/techop-id/banner.jpg"
+coverAlt: "Banner platform web enterprise techop.id menampilkan Beranda Publik, Dashboard Admin, dan Portal Tracking Proyek Klien"
 draft: false
 metrics:
-  - label: "Modul Layanan Terstruktur"
-    value: "4 Kategori"
-    note: "Web, UI/UX Figma, Mobile App, Game Dev"
-  - label: "Tingkat Konversi Leads"
-    value: "TODO_METRIC"
-    note: "Pengukuran analytics berjalan pasca rilis"
+  - label: "Arsitektur Role RBAC"
+    value: "3 Role"
+    note: "Administrator (/admin), Staff POS (/staff), & Portal Klien (/panel)"
+  - label: "Cakupan Layar UI"
+    value: "40 Layar"
+    note: "10 Publik, 15 Admin CMS, 5 Staff POS, & 10 Portal Klien"
+  - label: "Tahap Live Tracking"
+    value: "5 Tahap"
+    note: "Mulai → Design → Development → Testing → Launch"
+  - label: "Ekspor Laporan Staff"
+    value: "3 Format"
+    note: "Ekspor laporan keuangan ke PDF, Excel, & Word"
+  - label: "KPI Dashboard Admin"
+    value: "8 KPI"
+    note: "Order, pesan, layanan, portfolio, blog, tim, user & tren 7 hari"
+  - label: "Keamanan Autentikasi"
+    value: "OTP Email"
+    note: "Verifikasi OTP klien, rate throttle, & isolasi middleware HTTP 403"
 links: {}
 architecture:
-  title: "Arsitektur Web Agensi & Alur Simulasi Konsultasi techop.id"
-  caption: "Server-rendered Laravel Blade dipadukan komponen konsultasi interaktif ringan tanpa overhead SPA berat."
+  title: "Arsitektur Multi-Role techop.id: Publik → Middleware RBAC → 3 Panel Operasional"
+  caption: "Website publik Laravel + Tailwind CSS terhubung dengan sistem autentikasi terpusat (OTP email klien, rate throttle, serta isolasi middleware /admin, /staff, dan /panel)."
   nodes:
-    - { id: "visitor", label: "Klien Potensial", sub: "Browser Desktop & Mobile", group: "input" }
-    - { id: "laravel", label: "Laravel Router", sub: "Blade SSR + Asset Vite", group: "core" }
-    - { id: "sim", label: "Modul Konsultasi", sub: "Simulasi FAQ & Scoping", group: "core" }
-    - { id: "content", label: "Katalog Layanan", sub: "Data Paket & Tim Inti", group: "storage" }
-    - { id: "wa", label: "WhatsApp / Leads", sub: "Hand-off ke Tim Teknis", group: "output" }
+    - { id: "public", label: "Website Publik", sub: "Tailwind + Blade + Konsultasi", group: "input" }
+    - { id: "auth", label: "Auth & OTP Email", sub: "Throttle + NotDisposableEmail", group: "core" }
+    - { id: "mw", label: "Middleware 3 Role", sub: "AdminMW, StaffMW, Verified Auth", group: "core" }
+    - { id: "ops", label: "Panel Admin & Staff", sub: "CMS 15 Modul + POS & Ekspor", group: "storage" }
+    - { id: "client", label: "Portal Klien (/panel)", sub: "Tracking 5 Tahap, PDF & Forum", group: "output" }
   edges:
-    - { from: "visitor", to: "laravel", label: "HTTP Request" }
-    - { from: "content", to: "laravel", label: "Hydrate Views" }
-    - { from: "laravel", to: "sim", label: "Render Flow" }
-    - { from: "sim", to: "wa", label: "Direct Brief" }
+    - { from: "public", to: "auth", label: "Masuk / Daftar" }
+    - { from: "auth", to: "mw", label: "Cek Status & Role" }
+    - { from: "mw", to: "ops", label: "admin / staff" }
+    - { from: "mw", to: "client", label: "user (OTP Verified)" }
   mermaid: |
-    flowchart LR
-      U[Calon Klien] --> R[Laravel Blade SSR]
-      D[(Data Layanan & Tim)] --> R
-      R --> S[Simulasi Konsultasi Interaktif]
-      S --> WA[WhatsApp / Diskusi Proyek]
+    flowchart TD
+      Visitor["Pengunjung (Belum Login)\n/, /portfolio, /blog, /layanan/*, /kontak"] -->|"Klik Portal / Masuk"| Login["Halaman Login & Register\n/login, /register, /verify-otp"]
+      Login -->|"Role: Admin"| AdminMW["AdminMiddleware\n(role === 'admin')"] --> AdminPanel["Panel Administrator\n/admin/*"]
+      Login -->|"Role: Staff"| StaffMW["StaffMiddleware\n(role in ['admin', 'staff'])"] --> StaffPanel["Panel Staff Operasional\n/staff/*"]
+      Login -->|"Role: User (OTP Verified)"| UserMW["Auth Middleware\n(email_verified_at != null)"] --> UserPanel["Portal Klien / User\n/panel/*"]
+      AdminPanel -.->|"Monitoring Staff\n(hasAdminAccess = true)"| StaffPanel
 gallery:
-  - src: "/images/projects/portfolio-techop-home.png"
-    alt: "Halaman utama layanan digital techop.id"
-    caption: "Beranda utama dengan struktur layanan dan navigasi kapsul bersih."
+  - src: "/images/work/techop-id/banner.jpg"
+    alt: "Banner multi-jendela platform web enterprise techop.id dengan Beranda, Panel Admin, dan Portal Klien"
+    caption: "Banner techop.id — platform software house Laravel dengan etalase publik, CMS Admin, Staff POS, dan Portal Tracking Klien."
     width: 1280
-    height: 800
-  - src: "/images/projects/portfolio-techop-team.png"
-    alt: "Halaman profil tim eksekutif dan engineer techop.id"
-    caption: "Presentasi struktur tim lintas disiplin untuk membangun kepercayaan klien."
-    width: 1280
-    height: 800
-  - src: "/images/projects/portfolio-techop-konsultasi.png"
-    alt: "Antarmuka simulasi konsultasi proyek techop.id"
-    caption: "Simulasi konsultasi proyek yang merangkum garansi teknis dan alur kerja."
-    width: 1280
-    height: 800
+    height: 720
+  - src: "/images/work/techop-id/01-home-hero.png"
+    alt: "Beranda utama publik techop.id menampilkan navbar korporat dan Enterprise Showcase"
+    caption: "Publik 1 — Beranda Utama (/): navbar korporat frosted-glass, metrik 100+ proyek / 99% kepuasan / 24/7 SLA, & pratinjau Enterprise Showcase."
+    width: 1440
+    height: 900
+  - src: "/images/work/techop-id/02-home-layanan-tentang.png"
+    alt: "Seksi katalog layanan dan kapabilitas 3 kolom pada halaman utama techop.id"
+    caption: "Publik 2 — Seksi Layanan & Kapabilitas (/#layanan): katalog dinamis Web, Mobile, UI/UX, Game Dev, Upload Jurnal, & Apps Script."
+    width: 1440
+    height: 900
+  - src: "/images/work/techop-id/04-home-footer-indonesia.png"
+    alt: "Banner ajakan konsultasi dan footer korporat techop.id dengan latar peta vektor Indonesia"
+    caption: "Publik 3 — Banner CTA & Footer Peta Indonesia (/#footer): konsultasi gratis menyambung ke footer korporat berlatar Peta Vektor Digital Indonesia."
+    width: 1440
+    height: 900
+  - src: "/images/work/techop-id/05-portfolio.png"
+    alt: "Halaman katalog studi kasus dan portfolio publik dengan filter kategori"
+    caption: "Publik 4 — Katalog Portfolio (/portfolio): daftar studi kasus lengkap dengan filter kategori (Website, Mobile, UI/UX, Games) & paginasi."
+    width: 1440
+    height: 900
+  - src: "/images/work/techop-id/admin-01-dashboard.png"
+    alt: "Dashboard Administrator techop.id menampilkan 8 kartu statistik dan grafik tren pesanan 7 hari"
+    caption: "Admin 1 — Dashboard Admin (/admin): 8 kartu KPI utama (Total Order, Order Menunggu, Pesan, Layanan, Portfolio, Blog, Tim, User) & grafik tren 7 hari."
+    width: 1440
+    height: 900
+  - src: "/images/work/techop-id/admin-08-orders.png"
+    alt: "Modul manajemen order, progres pengerjaan, dan unggah file deliverable proyek di Panel Admin"
+    caption: "Admin 2 — Manajemen Order & Deliverables (/admin/orders): kontrol status pengerjaan, pembayaran, persentase progres, & unggah file hasil proyek."
+    width: 1440
+    height: 900
+  - src: "/images/work/techop-id/admin-11-chat.png"
+    alt: "Antarmuka live messaging Chat Users antara administrator dan klien di Panel Admin"
+    caption: "Admin 3 — Chat Users (/admin/chat): saluran live messaging dua arah dengan klien lengkap indikator pesan belum dibaca."
+    width: 1440
+    height: 900
+  - src: "/images/work/techop-id/admin-13-promo.png"
+    alt: "Modul pengelolaan Promo dan Floating Alert Widget pada Panel Admin techop.id"
+    caption: "Admin 4 — Promo & Floating Alert Widget (/admin/promo): pengaturan tema warna, badge, CTA WhatsApp, & toggle tampil di halaman publik."
+    width: 1440
+    height: 900
+  - src: "/images/work/techop-id/staff-01-dashboard.png"
+    alt: "Dashboard Operasional & POS Panel Staff dengan metrik omzet bulanan dan transaksi kasir terkini"
+    caption: "Staff 1 — Dashboard Operasional & POS (/staff): ringkasan omzet bulan berjalan, akumulasi lunas, order menunggu verifikasi, & tren transaksi 7 hari."
+    width: 1440
+    height: 900
+  - src: "/images/work/techop-id/staff-05-reports.png"
+    alt: "Halaman Laporan Keuangan Staff dengan filter tahun-bulan dan tombol ekspor PDF, Excel, dan Word"
+    caption: "Staff 2 — Laporan Keuangan & Ekspor (/staff/laporan): filter tahun/bulan, rekap pendapatan lunas & piutang, serta ekspor ke PDF, Excel, dan Word."
+    width: 1440
+    height: 900
+  - src: "/images/work/techop-id/user-01-dashboard.png"
+    alt: "Dashboard Klien techop.id menampilkan widget Live Tracking Project 5 tahap pengerjaan"
+    caption: "Klien 1 — Dashboard Klien (/panel): statistik order pribadi & widget Live Tracking Project (Mulai → Design → Development → Testing → Launch)."
+    width: 1440
+    height: 900
+  - src: "/images/work/techop-id/user-06-invoices.png"
+    alt: "Halaman daftar Invoice dan Pembayaran klien dengan akses unduh PDF resmi"
+    caption: "Klien 2 — Invoice & Pembayaran (/panel/invoices): daftar tagihan resmi per pesanan lengkap tombol lihat detail & unduh dokumen PDF invoice."
+    width: 1440
+    height: 900
+  - src: "/images/work/techop-id/user-09-forum.png"
+    alt: "Ruang diskusi Forum Community di Portal Klien dengan badge PRO untuk member bertransaksi lunas"
+    caption: "Klien 3 — Forum Community (/panel/forum): diskusi topik & solusi bersama tim techop.id lengkap badge PRO otomatis untuk klien bertransaksi lunas."
+    width: 1440
+    height: 900
 featured: false
 order: 5
 ---
 
 ## Konteks
 
-Calon klien B2B maupun UMKM sering ragu menghubungi software house ketika situs webnya tidak menjelaskan secara konkret siapa tim di baliknya, bagaimana alur garansi pasca-rilis, dan layanan teknis apa saja yang ditangani secara in-house.
+**techop.id** berevolusi dari situs etalase agensi digital menjadi platform operasional *software house* terpadu berbasis **Laravel** yang melayani seluruh siklus proyek: akuisisi klien di website publik, pengelolaan konten & order di **Panel Administrator (`/admin`)**, operasional kasir/POS dan pelaporan keuangan di **Panel Staff (`/staff`)**, serta pelacakan proyek *real-time*, unduh invoice PDF, unduh file *deliverable*, chat admin, dan forum di **Portal Klien (`/panel`)**.
 
 ## Masalah
 
-1. **Keseragaman visual dan kecepatan muat**: Website agensi wajib terasa modern sekaligus tetap ringan di jaringan seluler Indonesia.
-2. **Edukasi awal calon klien**: Pertanyaan berulang mengenai kepemilikan source code, MoU, dan skema garansi perlu terjawab sebelum sesi konsultasi dimulai.
-3. **Pemeliharaan konten layanan**: Tim internal perlu kemudahan memperbarui daftar layanan dan portofolio melalui struktur Blade yang rapi.
+1. **Pemisahan Hak Akses yang Tegas untuk 3 Peran Berbeda** — Klien hanya boleh memantau order dan tagihan miliknya sendiri, Staff Operasional membutuhkan akses POS dan laporan keuangan tanpa boleh mengubah CMS publik atau manajemen user, sementara Administrator perlu kontrol penuh lintas sistem termasuk memonitor panel Staff.
+2. **Keamanan Registrasi & Perlindungan Endpoint Login** — Pendaftaran klien publik rentan email sekali pakai (*disposable email*) dan brute-force login, sehingga wajib dilindungi verifikasi OTP email, *rate throttle*, dan pemeriksaan status akun aktif (`is_active`).
+3. **Transparansi Progres Proyek bagi Klien** — Klien agensi sering menanyakan status pengerjaan, tagihan, dan file serah terima secara berulang lewat chat manual tanpa portal mandiri terstruktur.
 
 ## Pendekatan & Keputusan Teknis (Trade-Off)
 
-- **Laravel Blade + Tailwind CSS dibanding SPA Full Client-Side**: Karena sebagian besar halaman berupa profil layanan, studi kasus, dan profil tim yang menuntut pengindeksan SEO kuat, rendering di server dengan Blade memberikan Time-to-First-Byte yang stabil tanpa kompleksitas state SPA. *Trade-off*: transisi antar-halaman memakai navigasi multipage standar dengan peningkatan progresif di sisi klien.
-- **Simulasi Konsultasi Terpandu**: Menyematkan komponen dialog interaktif di halaman layanan untuk memandu calon klien menanyakan garansi, kepemilikan kode, dan estimasi waktu sebelum diteruskan ke WhatsApp.
+- **Arsitektur Dual-UI (Tailwind CSS Publik + AdminLTE 4 / Bootstrap 5 Panel Operasional)**: Memisahkan lapisan presentasi publik (*server-rendered* Laravel Blade + Tailwind CSS untuk SEO kuat, *Enterprise Showcase*, Blog, FAQ, & footer peta Indonesia) dari antarmuka portal `/admin`, `/staff`, dan `/panel` berbasis AdminLTE 4 + Bootstrap 5 yang padat data dan cepat dikembangkan. *Trade-off*: menjaga dua ekosistem styling, namun tiap audiens (calon klien B2B vs operator internal) mendapat UX paling optimal.
+- **RBAC Middleware Berlapis + OTP Email Klien (`AuthController.php`)**:
+  - `AdminMiddleware` (`role === 'admin'`) mengizinkan akses `/admin/*` sekaligus `/staff/*` (via `hasAdminAccess() = true` untuk *Monitoring Staff*) dan melakukan *bypass* OTP.
+  - `StaffMiddleware` (`role in ['admin', 'staff']`) mengunci akses POS & laporan `/staff/*` serta menolak akses `/admin/*` dengan HTTP `403`.
+  - Portal Klien (`/panel/*`) dilindungi middleware `auth` dengan validasi `email_verified_at != null` (klien belum terverifikasi otomatis dikirimi OTP ulang ke `/verify-otp`), pembatasan *rate throttle* login, dan validator `NotDisposableEmail` saat registrasi.
+- **Operasional Kasir/POS & Laporan 3 Format untuk Staff**: Staff dapat membuat order POS baru, memperbarui status bayar/pengerjaan, melihat direktori klien secara *read-only*, serta memfilter dan mengekspor laporan keuangan ke **PDF, Excel, dan Word** (`/staff/laporan/export/{format}`).
+- **Portal Klien dengan Live Tracking 5 Tahap & Forum PRO**: Menyajikan progres proyek *real-time* (`Mulai → Design → Development → Testing → Launch`) lengkap catatan tim pengembang, tombol unduh *invoice* PDF dan file *deliverable*, *live chat* admin dengan *polling*, serta **Forum Community** yang otomatis memberi badge **PRO** (`isPremiumMember()`) bagi klien dengan transaksi lunas.
 
 ## Arsitektur
 
-Laravel melayani rute publik dengan komponen Blade modular, memisahkan konfigurasi layanan dan anggota tim, serta menyematkan modul JavaScript ringan untuk simulasi tanya jawab proyek.
+### Matriks Hak Akses 3 Role (RBAC)
+
+| Modul / Fitur | Publik | User / Klien (`/panel`) | Staff (`/staff`) | Admin (`/admin`) |
+| :--- | :---: | :---: | :---: | :---: |
+| Beranda, Layanan, Portfolio, Blog, Tim, Kontak | Lihat | Lihat | Lihat | Lihat |
+| Registrasi & Verifikasi OTP Email | Ya | — | — | — |
+| Dashboard & Live Tracking Proyek | — | Milik Sendiri | Operasional & POS | Statistik 8 KPI |
+| Order Layanan, POS & Invoice PDF | — | Buat Order & Unduh PDF | Kelola POS & Order | CRUD Penuh |
+| Upload / Download File Deliverable Proyek | — | Download Milik Sendiri | — | Upload & Hapus |
+| Data Klien & Manajemen User | — | Profil Sendiri | *Read-Only* | Kelola Penuh |
+| Laporan Keuangan (PDF / Excel / Word) | — | — | Lihat & Ekspor | Monitoring Staff |
+| Review, Chat Admin, & Forum Community | Lihat Testimoni | Tulis, Chat & Forum PRO | — | Moderasi & Balas |
+| CMS Konten, Promo Widget & Pengaturan Situs | — | — | — | Penuh |
+
+### Ringkasan 40 Layar Terdokumentasi
+
+- **Website Publik (`10 Layar`)**: Beranda Hero + Enterprise Showcase, Seksi Layanan, Portfolio & Alur Order, CTA + Footer Peta Indonesia, Katalog Portfolio (`/portfolio`), Detail Layanan (`/layanan/*`), Blog (`/blog`), Kontak (`/kontak`), Login (`/login`), dan Registrasi + OTP (`/register`).
+- **Panel Administrator (`15 Layar`)**: Dashboard 8 KPI + tren 7 hari, Layanan, Portfolio, Artikel Blog, Anggota Tim, Paket Harga, Alur Order, Manajemen Order & Deliverables, Moderasi Review, Pesan Masuk, Chat Users, Forum Community, Promo & Floating Alert Widget, Manajemen User, dan Pengaturan Website.
+- **Panel Staff Operasional (`5 Layar`)**: Dashboard Operasional & POS, Daftar Order POS, Buat Transaksi POS, Data Klien (*Read-Only*), serta Laporan Keuangan & Ekspor 3 Format.
+- **Portal Klien (`/panel`, `10 Layar`)**: Dashboard Klien + Live Tracking 5 Tahap, Jelajahi Layanan, Paket & Harga, Pesanan Saya, Buat Order Baru, Invoice & Pembayaran PDF, Review Saya, Chat Admin, Forum Community PRO, dan Profil Saya.
 
 ## Hasil
 
-- Situs resmi **techop.id** terstruktur dalam empat jalur layanan inti (Web, UI/UX, Mobile App, Game Dev), halaman tim transparan, dan alur simulasi konsultasi langsung.
-- Data konversi jangka panjang ditandai untuk evaluasi analytics berkelanjutan.
+- **40 Layar Terstruktur & Teruji Antar-Peran:** Seluruh 10 layar publik serta 30 layar panel peran terautentikasi (`/admin`, `/staff`, `/panel`) terdokumentasi dan terverifikasi penuh batas akses RBAC-nya.
+- **Transparansi Layanan dari Akuisisi hingga Serah Terima:** Klien dapat mengikuti status dari *Mulai* hingga *Launch*, mengunduh invoice PDF resmi, dan mengambil file hasil proyek tanpa bergantung pada pengiriman manual lewat chat.
+- **Efisiensi Operasional Internal:** Memisahkan alur CMS strategis di `/admin` dari operasional kasir POS harian dan pelaporan 3 format (`PDF`, `Excel`, `Word`) di `/staff`.
 
 ## Pelajaran
 
-Menampilkan kejelasan kontrak kerja (hak milik kode, garansi pemeliharaan, dan transparansi tim) pada lapisan informasi utama meningkatkan kualitas pertanyaan masuk dari calon klien.
-
-## Galeri
-
-Tangkapan layar antarmuka beranda, halaman tim, dan simulasi konsultasi disajikan di bawah ini.
-
+1. **Mengunci Isolasi Role di Dua Lapis (UI & Middleware):** Menyembunyikan menu saja tidak cukup—memastikan `AdminMiddleware` dan `StaffMiddleware` menolak akses lintas rute dengan HTTP `403` serta membuat data klien *read-only* di `/staff` mencegah kesalahan operasional.
+2. **Menyediakan Panel Klien yang Self-Service Mengurangi Beban Support:** Menggabungkan pelacakan 5 tahap, unduhan invoice PDF, file *deliverable*, chat langsung, dan forum PRO dalam satu portal meningkatkan kepercayaan klien setelah transaksi terjadi.

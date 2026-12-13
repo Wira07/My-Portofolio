@@ -171,6 +171,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://wirasukma.dev/en/work/salat-detection" />
   </url>
   <url>
+    <loc>https://wirasukma.dev/work/cerita-rakyat-nusantara</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://wirasukma.dev/work/cerita-rakyat-nusantara" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://wirasukma.dev/en/work/cerita-rakyat-nusantara" />
+  </url>
+  <url>
+    <loc>https://wirasukma.dev/en/work/cerita-rakyat-nusantara</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://wirasukma.dev/work/cerita-rakyat-nusantara" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://wirasukma.dev/en/work/cerita-rakyat-nusantara" />
+  </url>
+  <url>
     <loc>https://wirasukma.dev/notes/mqtt-realtime-dashboard</loc>
     <xhtml:link rel="alternate" hreflang="id" href="https://wirasukma.dev/notes/mqtt-realtime-dashboard" />
     <xhtml:link rel="alternate" hreflang="en" href="https://wirasukma.dev/en/notes/mqtt-realtime-dashboard" />
